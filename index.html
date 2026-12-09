@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- Primary: learning map and resume. Secondary: reference, workshop and quiz. Tertiary: source notes and progress controls.
+     Rhythm 4/8/12/16/24/32/48 px. Warm paper, navy ink and a rust accent. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="机械制造基础复习手册。11 章知识地图、Fe-C 相图与热处理速查、可逐步操作的工艺演示和本地自测记录。">
+  <meta name="theme-color" content="#152733">
+  <title>机械制造基础｜复习手册</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/site.css">
+  <script defer src="./js/chapters.js"></script>
+  <script defer src="./js/practice.js"></script>
+  <script defer src="./js/study.js"></script>
+  <script defer src="./js/review-plan.js"></script>
+  <script defer src="./js/extra-checks.js"></script>
+  <script defer src="./js/graphics.js"></script>
+  <script defer src="./js/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#home"><img src="./assets/favicon.svg" width="36" height="36" alt=""><span>机械制造基础<small lang="en">MANUFACTURING FUNDAMENTALS</small></span></a>
+      <nav class="top-nav" aria-label="主要导航">
+        <a href="#home" data-nav="home">知识地图</a>
+        <a href="#reference" data-nav="reference">公式与速查</a>
+        <a href="#lab" data-nav="lab">工艺演示</a>
+        <a href="#quiz" data-nav="quiz">自测练习</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" id="open-search" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>搜索</span><kbd>/</kbd></button>
+        <button type="button" id="open-print" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg><span>打印</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <section id="home" class="view">
+      <div class="overview">
+        <div class="intro">
+          <p class="eyebrow"><span></span> 课程复习手册 <span class="en" lang="en">STUDY MANUAL</span></p>
+          <h1 tabindex="-1">机械制造基础</h1>
+          <p class="lede">先理解材料为什么具有某种性能，再沿着相图和工艺路线，判断制造过程会怎样改变它。</p>
+          <div class="intro-actions"><a id="resume" class="button primary" href="#ch-1">开始复习 <span aria-hidden="true">→</span></a><a href="#reference">查看公式与参数 <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <a class="feature" href="#demo-heat" aria-label="打开热处理演示">
+          <div class="feature-top"><span class="en" lang="en">PROCESS / 05</span><span>热处理工艺曲线</span></div>
+          <div id="feature-svg"></div>
+          <div class="feature-bottom"><span>加热 → 保温 → 冷却</span><strong>打开演示 ↗</strong></div>
+        </a>
+      </div>
+      <div class="overview-grid">
+        <section class="path" aria-labelledby="path-title">
+          <div class="section-head"><h2 id="path-title">任务型复习路径</h2></div>
+          <div id="task-paths"></div>
+          <div class="section-head chapter-list-head"><h2>章节索引</h2><span id="chapter-count" class="meta"></span></div>
+          <div id="paths"></div>
+        </section>
+        <aside class="overview-side" aria-label="学习记录与常用入口">
+          <section class="progress-panel">
+            <p class="eyebrow en" lang="en">YOUR PROGRESS</p><h2>学习进度</h2>
+            <p class="progress-count"><strong id="done-count">0</strong><span id="done-total"> / 11 章完成</span></p>
+            <progress id="progress-meter" value="0" max="11" aria-label="已完成的章节"></progress>
+            <dl class="home-stats"><div><dt>已答题</dt><dd id="answered-count">0</dd></div><div><dt>自测正确率</dt><dd id="accuracy-count">—</dd></div><div><dt>已达标章节</dt><dd id="mastered-count">0</dd></div><div><dt>待复习错题</dt><dd><a href="#wrong"><b id="wrong-count">0</b> ↗</a></dd></div></dl>
+            <p class="meta" id="next-reading"></p><p class="meta" id="last-reading"></p>
+            <button class="quiet" id="reset-progress" type="button">清除并重新开始</button><p id="storage-status" class="meta" role="status"></p>
+          </section>
+          <section class="quick-panel">
+            <h2>常用入口</h2>
+            <a href="#k-4-2"><span><b>Fe-C 结晶路线</b><small>钢与铸铁的六条路径</small></span><span aria-hidden="true">↗</span></a>
+            <a href="#ref-heat"><span><b>回火温度与组织</b><small>三档温度对应应用</small></span><span aria-hidden="true">↗</span></a>
+            <a href="#p-1-3"><span><b>拉伸计算原题</b><small>最大载荷与断面收缩率</small></span><span aria-hidden="true">↗</span></a>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <div id="views"></div>
+    <noscript><p>请启用 JavaScript 以读取本地课程数据、搜索和使用交互练习。</p></noscript>
+  </main>
+  <footer class="shell foot"><span>机械制造基础 <span lang="en">· Study Manual</span></span><a href="#sources">资料与校读说明</a></footer>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="dialog-head"><h2 id="search-title">搜索知识点</h2><form method="dialog"><button aria-label="关闭搜索">×</button></form></div>
+    <label for="search-input">输入术语、牌号、公式或工艺条件</label>
+    <input id="search-input" type="search" placeholder="例如：缩松、Ac3、回火索氏体" autocomplete="off">
+    <p class="meta" id="search-info" aria-live="polite"></p>
+    <ol id="search-results" class="search-results"></ol>
+  </dialog>
+  <dialog id="print-dialog" aria-labelledby="print-title">
+    <div class="dialog-head"><h2 id="print-title">打印讲义 <small lang="en">Print handout</small></h2><form method="dialog"><button aria-label="关闭打印选项">×</button></form></div>
+    <p id="print-scope" aria-live="polite"></p>
+    <label class="check-label"><input type="checkbox" id="print-answers"> 附答案与解析 <span lang="en">Include answers</span></label>
+    <button class="primary" type="button" id="print-now">打开打印预览</button>
+  </dialog>
+  <dialog id="clear-dialog" aria-labelledby="clear-title">
+    <div class="dialog-head"><h2 id="clear-title">清除本机学习记录？</h2><form method="dialog"><button aria-label="关闭清除确认">×</button></form></div>
+    <p>章节完成状态、答题记录及错题标记都会清除。</p>
+    <form method="dialog" class="dialog-actions"><button value="cancel" autofocus>取消</button><button value="clear" class="primary">确认清除</button></form>
+  </dialog>
+</body>
+</html>
+
