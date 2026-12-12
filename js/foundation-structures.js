@@ -12,12 +12,12 @@ function projectedCell(offset, type) {
   ${extra.map(([x,y])=>dot(x,y,5)).join('')}
   </g>`;
 }
-const foundationCells = fd('fig-cells','k-2-2','体心立方、面心立方与密排六方','看图指南。蓝点是角点，橙点是体心、面心或六方柱内的附加位置。立方图依次找体心、六个面心；六方图先找顶底密排面，再确认中间一层的三个原子位置。比较有效原子数时，要折算相邻晶胞共享的原子。','BCC、FCC 与 HCP 三种晶胞立体投影。',()=>`
+const foundationCells = fd('fig-cells','k-2-2','体心立方、面心立方与密排六方','蓝点是角点，橙点是体心、面心或六方柱内的附加位置。立方图依次找体心、六个面心；六方图先找顶底密排面，再确认中间一层的三个原子位置。比较有效原子数时，要折算相邻晶胞共享的原子。','BCC、FCC 与 HCP 三种晶胞立体投影。',()=>`
  ${projectedCell(28,0)}${projectedCell(208,1)}${projectedCell(393,2)}
  ${label(32,179,'体心立方 BCC')}${label(207,179,'面心立方 FCC')}${label(390,179,'密排六方 HCP')}
  ${label(43,207,'配位数 8')}${label(221,207,'配位数 12')}${label(405,207,'配位数 12')}
  `);
-const foundationGrains = fd('fig-grain','k-3-2','从晶胚到晶界的四阶段','看图指南。先看液体中无长程有序的摆放，再找局部稳定晶核。晶核长大后彼此接触形成界面。最右图虚线示意固态受载后位错在某晶粒内的运动，到达异取向晶界时受阻或需重新满足传递条件；这一步发生在后续变形中。','液态、形核、长大、晶粒相遇形成晶界，以及后续固态滑移。',()=>`
+const foundationGrains = fd('fig-grain','k-3-2','从晶胚到晶界的四阶段','先看液体中无长程有序的摆放，再找局部稳定晶核。晶核长大后彼此接触形成界面。最右图虚线示意固态受载后位错在某晶粒内的运动，到达异取向晶界时受阻或需重新满足传递条件；这一步发生在后续变形中。','液态、形核、长大、晶粒相遇形成晶界，以及后续固态滑移。',()=>`
  <g class="grain-box"><rect x="8" y="40" width="120" height="123"/><rect x="142" y="40" width="120" height="123"/><rect x="276" y="40" width="120" height="123"/><rect x="410" y="40" width="120" height="123"/></g>
  ${[[22,54],[79,64],[111,54],[41,79],[96,91],[17,102],[48,113],[125,124],[84,135],[27,143],[54,133],[113,149]].map(([x,y])=>`<circle class="corner" cx="${x}" cy="${y}" r="2.8"/>`).join('')}
  ${dot(165,70,5)}${dot(218,94,5)}${dot(192,135,5)}
@@ -27,7 +27,7 @@ const foundationGrains = fd('fig-grain','k-3-2','从晶胚到晶界的四阶段'
  ${label(45,193,'液态')}${label(177,193,'形核')}${label(313,193,'长大')}${label(432,193,'形成晶界')}
  ${label(415,222,'后续位错受阻')}
  `);
-const phaseDiagram = fd('fig-course-phase-map','k-4-3','Fe–Fe₃C 课程相图与包晶区放大','看图指南。横轴为碳质量百分数，主图看 1148℃ 共晶线和 727℃ 共析线。小图放大高温低碳端，沿 1495℃ 水平线从 H（δ）经 J（γ）到 B（液相）读包晶三相。沿固定碳含量向下跨界读相区；下表给点坐标。曲线为课程示意，不宜按线条插值作定量查表。','覆盖低碳包晶、铸铁共晶和钢的共析区，标注 A、C、D、E、G、J、P、Q、S 等点。',()=>{
+const phaseDiagram = fd('fig-course-phase-map','k-4-3','Fe–Fe₃C 相图与包晶区放大','横轴为碳质量百分数，主图看 1148℃ 共晶线和 727℃ 共析线。小图放大高温低碳端，沿 1495℃ 水平线从 H（δ）经 J（γ）到 B（液相）读包晶三相。沿固定碳含量向下跨界读相区；下表给点坐标。记住 S 点管共析，C 点管共晶，E 点管奥氏体最大溶碳量。','覆盖低碳包晶、铸铁共晶和钢的共析区，标注 A、C、D、E、G、J、P、Q、S 等点。',()=>{
   const inset = `
    <rect x="424" y="10" width="214" height="157" class="grain-box"/>
    ${label(434,31,'高温低碳端放大')}
@@ -47,7 +47,7 @@ const phaseDiagram = fd('fig-course-phase-map','k-4-3','Fe–Fe₃C 课程相图
    ${label(350,88,'液相 L')}${label(218,134,'L＋γ')}${label(482,177,'L＋Fe₃C')}
    ${label(145,202,'奥氏体 γ')}${label(85,277,'α＋γ')}${label(307,243,'γ＋Fe₃C')}${label(387,313,'α＋Fe₃C')}
    ${label(92,348,'α 窄区在左边界旁')}${label(78,401,'0')}${label(122,401,'0.77')}
-   ${label(223,401,'2.11')}${label(383,401,'4.30')}${label(570,401,'6.67')}
+   ${label(223,401,'2.11')}${label(383,401,'4.30')}${label(570,401,'6.69')}
    ${label(471,430,'碳质量百分数 / %')}${inset}
   `;
 },'0 0 650 440');
@@ -56,11 +56,10 @@ diagrams.splice(diagrams.findIndex(d=>d.id==='fig-cells'),1,foundationCells);
 diagrams.splice(diagrams.findIndex(d=>d.id==='fig-grain'),1,foundationGrains);
 diagrams.push(...addedFoundationDiagrams,phaseDiagram);
 const additionalReadingGuides = {
-  'fig-tensile':'看图指南。沿中央平行段找到原始标距 L₀，再在断后试样上读 L₁。S₀ 是加载前截面积，S₁ 沿断口最窄处读，伸长率与收缩率的基准分别是 L₀ 和 S₀。',
-  'fig-defects':'看图指南。左图虚线圈指空格点；中图橙点是额外半原子面的近端，位错线垂直于纸面；右图两个点阵的排列方向不同，交界在截面中画成线，在三维中是面。',
-  'fig-reactions':'看图指南。先读左列反应物的相态，再读箭头上的温度及成分。上行由固相 A 在 727℃ 共析为 F 和 Fe₃C；下行由 4.3%C 液相在 1148℃ 共晶为 A 和 Fe₃C。右侧 P、Le 是组织名称。'
+  'fig-tensile':'沿中央平行段找到原始标距 L₀，再在断后试样上读 L₁。S₀ 是加载前截面积，S₁ 沿断口最窄处读，伸长率与收缩率的基准分别是 L₀ 和 S₀。',
+  'fig-defects':'左图虚线圈指空格点；中图橙点是额外半原子面的近端，位错线垂直于纸面；右图两个点阵的排列方向不同，交界在截面中画成线，在三维中是面。',
+  'fig-reactions':'先读左列反应物的相态，再读箭头上的温度及成分。上行由固相 A 在 727℃ 共析为 F 和 Fe₃C；下行由 4.3%C 液相在 1148℃ 共晶为 A 和 Fe₃C。右侧 P、Le 是组织名称。'
 };
 for (const item of diagrams) {
   if (additionalReadingGuides[item.id]) item.caption = additionalReadingGuides[item.id];
 }
-

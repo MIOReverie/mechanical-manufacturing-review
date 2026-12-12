@@ -55,10 +55,10 @@ function save() {
   updateProgress();
 }
 
-const symbols = {Rm:'R|m',Re:'R|e',Fm:'F|m',Fe:'F|e',Fb:'F|b',S0:'S|0',S1:'S|1',L0:'L|0',L1:'L|1',Ac1:'A|c1',Ac3:'A|c3',
+const symbols = {Ld:'L|d',d0:'d|0',d1:'d|1',T回:'T|回',T始:'T|始',T终:'T|终',Rm:'R|m',Re:'R|e',Fm:'F|m',Fe:'F|e',Fb:'F|b',S0:'S|0',S1:'S|1',L0:'L|0',L1:'L|1',Ac1:'A|c1',Ac3:'A|c3',
   Accm:'A|ccm',AC1:'A|C1',AC3:'A|C3',ACcm:'A|Ccm',T1:'T|1',Tm:'T|m',Ak:'A|k',αk:'α|k',VK:'V|K',Fe3C:'Fe|3|C',
   'Rp0.2':'R|p0.2','σb':'σ|b','σs':'σ|s','σe':'σ|e','v形核':'v|形核','v长大':'v|长大','T再':'T|再','T熔':'T|熔','Cₗ':'C|左','Cᵣ':'C|右','fₗ':'f|左'};
-const typographyTokens = /Fe3C|σ[bse]|v形核|v长大|T再|T熔|Cₗ|Cᵣ|fₗ|(?<![A-Za-z0-9])(?:Rp0\.2|Accm|ACcm|AC[13]|Ac[13]|R[me]|F[mb]|Fe(?=\s*[/／=＝])|[SL][01]|T[1m]|Ak|αk|VK)(?![A-Za-z0-9])|[−-]?\d+(?:\.\d+)?(?:\s*[~～–−-]\s*\d+(?:\.\d+)?\s*)?(?:\s*(?:℃|°C|MPa|HRC|HBW|HBS|HB|mm²|mm|μm|J\/cm²|J\/m²|K|N|%C?))|\d+(?:\.\d+)?\s*[~～–]\s*\d+(?:\.\d+)?/g;
+const typographyTokens = /Ld|d[01]|T[回始终]|Fe3C|σ[bse]|v形核|v长大|T再|T熔|Cₗ|Cᵣ|fₗ|(?<![A-Za-z0-9])(?:Rp0\.2|Accm|ACcm|AC[13]|Ac[13]|R[me]|F[mb]|Fe(?=\s*[/／=＝]|$)|[SL][01]|T[1m]|Ak|αk|VK)(?![A-Za-z0-9])|[−-]?\d+(?:\.\d+)?(?:\s*[~～–−-]\s*\d+(?:\.\d+)?\s*)?(?:\s*(?:℃|°C|MPa|HRC|HBW|HBS|HB|mm²|mm|μm|J\/cm²|J\/m²|K|N|%C?))|\d+(?:\.\d+)?\s*[~～–]\s*\d+(?:\.\d+)?/g;
 function technical(value) {
   const source = String(value);
   let result = '', end = 0;
@@ -86,28 +86,20 @@ function table(headers, rows, referenceId = '') {
     }).join('')}</tbody></table></div>`;
 }
 const imageZoom = '<button type="button" class="image-zoom screen-only" data-image-zoom aria-haspopup="dialog">放大看图</button>';
-function figure(file, width, height, caption, plain = false) {
-  const caution = !plain && figureCautions[file];
+function figure(file, width, height, caption, plain = false, showCaption = !plain) {
+  const caution = !plain && figureGuides[file];
   return `<figure class="source-figure" data-figure-preview><img src="./assets/source/${file}" width="${width}" height="${height}" loading="lazy" alt="${escapeHtml(caption)}">
-    <figcaption${plain ? ' class="screen-only"' : ''}>${plain ? '' : escapeHtml(caption)} ${imageZoom}
-    ${caution ? `<p class="figure-caution"><strong>读图限制</strong> ${escapeHtml(caution)}</p>` : ''}</figcaption></figure>`;
+    <figcaption${plain ? ' class="screen-only"' : ''}>${showCaption ? escapeHtml(caption) : ''} ${imageZoom}
+    ${caution ? `<p class="figure-caution"><strong>看图抓重点：</strong>${escapeHtml(caution)}</p>` : ''}</figcaption></figure>`;
 }
 function renderBlocks(section) {
   const out = [];
   const blocks = section.blocks;
   const teaching = diagrams.filter(item => item.point === section.id && !item.beforeSource).map(renderDiagram).join('');
   const firstFigure = blocks.findIndex(block => block[0] === 'figure');
-  const suspect = suspectReview[section.id];
-  const flagged = blocks.filter(([type,text]) => (type === 'p' || type === 'term') && suspect?.test.test(text));
   for (let index = 0; index < blocks.length; index++) {
     const [type, a, b] = blocks[index];
-    if (flagged.includes(blocks[index])) {
-      if (blocks[index] === flagged[0]) {
-        out.push(`<aside class="source-warning"><strong>校读说明</strong><p>${technical(suspect.reason)}</p>
-          <details class="screen-only" data-source-only><summary>查看原稿疑句（不作背诵依据）</summary>
-          ${flagged.map(([,text,body]) => `<p>${technical(text + (body || ''))}</p>`).join('')}</details></aside>`);
-      }
-    } else if (type === 'p') out.push(`<p>${technical(a)}</p>`);
+    if (type === 'p') out.push(`<p>${technical(a)}</p>`);
     else if (type === 'term') out.push(`<p><strong>${technical(a)}</strong>${technical(b)}</p>`);
     else if (type === 'list') out.push(`<ul>${a.map(line => `<li>${technical(line)}</li>`).join('')}</ul>`);
     else if (type === 'table') out.push(table(a[0], a.slice(1)));
@@ -122,7 +114,7 @@ function renderBlocks(section) {
         const instruction = coreFigures[file];
         if (file === 'review-13.jpg') {
           images.push(figure(file,width,height,caption));
-          supplementalTitle = '原资料英文标注图（补充对照）';
+          supplementalTitle = '英文术语对照图';
         } else if (instruction) core.push(`<div class="core-figure" id="source-${file.slice(0,-4)}" tabindex="-1">
           <p class="read-figure"><strong>怎么读</strong> ${technical(instruction)}</p>${figure(file,width,height,caption)}</div>`);
         else {
@@ -135,7 +127,7 @@ function renderBlocks(section) {
       if (core.length === 1) out.push(core[0]);
       else if (core.length > 1) out.push(`<div class="core-figure-grid">${core.join('')}</div>`);
       if (images.length) {
-        const title = images.length > 1 && galleryTitles[section.id] || '查看' + supplementalTitle + (images.length > 1 ? '等资料图' : '');
+        const title = images.length > 1 && galleryTitles[section.id] || '查看' + supplementalTitle + (images.length > 1 ? '等配图' : '');
         const englishArchive = blocks[index][1] === 'review-13.jpg';
         out.push(`<details class="source-gallery${englishArchive ? ' screen-only' : ''}" ${englishArchive ? 'data-source-only' : ''}><summary>${escapeHtml(title)} <span class="figure-count">${images.length} 幅</span></summary><div class="figure-grid">${images.join('')}</div></details>`);
       }
@@ -148,17 +140,17 @@ function renderDiagram(item) {
   return `<figure id="${item.id}" class="teaching-figure" tabindex="-1" data-figure-preview>
     <div class="drawing-surface">${item.render()}</div>
     <figcaption><strong>${item.title} <span class="en print-only" lang="en">${item.en}</span></strong>
-    <p>辅助理解 · ${item.caption}</p>${imageZoom}${item.demo ? ` <a class="screen-only" href="#demo-${item.demo}">逐步操作 ↗</a>` : ''}</figcaption>
+    <p><strong>看图抓重点：</strong>${item.caption}</p>${imageZoom}${item.demo ? ` <a class="screen-only" href="#demo-${item.demo}">逐步操作 ↗</a>` : ''}</figcaption>
   </figure>`;
 }
 function renderFoundation(topic, heading) {
   const entry = foundationLessons[topic.id];
   if (!entry) return '';
   const [principle, comparison, pitfalls, rows] = entry;
-  return `<${heading}>核心原理与物理图像</${heading}><p>${technical(principle)}</p>
-  <${heading}>公式、关键数据与工艺对照</${heading}><p>${technical(comparison)}</p>
+  return `<${heading}>核心原理</${heading}><p>${technical(principle)}</p>
+  <${heading}>考点对照</${heading}><p>${technical(comparison)}</p>
   ${rows ? table(rows[0],rows.slice(1)) : ''}
-  <${heading}>易错辨析与考场避坑</${heading}><p>${technical(pitfalls)}</p>`;
+  <${heading}>易错辨析</${heading}>${distinction(pitfalls)}`;
 }
 function renderTopic(topic) {
   const nested = topic.num.split('.').length > 2;
@@ -173,7 +165,7 @@ function renderTopic(topic) {
     ${firstChild !== topic ? `<p class="source-line">从 ${topicLink(firstChild.id)} 开始。</p>` : ''}
     ${renderBlocks(topic)}
     ${renderFoundation(topic,nested ? 'h4' : 'h3')}
-    ${addition ? `<div class="study-supplement"><p><strong>${addition.title}</strong> <span class="meta">${addition.source ? '课后练习补充' : '辅助理解'}</span></p>
+    ${addition ? `<div class="study-supplement"><p><strong>${addition.title}</strong> <span class="meta">${addition.source ? '常考题' : '速记'}</span></p>
       ${addition.body ? `<p>${addition.body}</p>` : table(addition.headers, addition.rows)}</div>` : ''}
     ${demos.length || linked.length ? `<div class="topic-links screen-only">${demos.map(item => `<a href="#demo-${item.id}">操作演示 ↗</a>`).join('')}
       ${linked.map(item => `<a href="#${item.id}">课后练习 ${item.id.slice(2).replace('-', '·')} ↗</a>`).join('')}</div>` : ''}
@@ -206,24 +198,25 @@ function chapterGuide(ch, plan, index) {
     <nav class="guide-nav screen-only" aria-label="复习阶段"><a href="#${ch.sections[0].id}">核心知识</a>
     ${related.map(item => `<a href="#demo-${item.id}">工艺演示</a>`).join('')}
     <a href="#${ch.id}-example">典型例题</a><a href="#${ch.id}-checkpoint">达标自测</a></nav>
-  </section>
-  <div class="source-line"><span>资料定位 · 复习资料第 ${index+1} 部分</span></div>`;
+  </section>`;
+}
+function distinction([myth, fact]) {
+  return `<div class="exam-contrast"><p>❌ <strong>常见错觉：</strong>${technical(myth)}</p>
+    <p>✅ <strong>考场真相：</strong>${technical(fact)}</p></div>`;
 }
 function renderFoundationExamples(examples) {
-  return examples.map(([prompt, point, objective, steps, answer], index) => `
+  return examples.map(([prompt, point, conclusion, reason, pitfall], index) => `
     <h3>例 ${index+1}</h3><p>${technical(prompt)}</p>
-    <details class="worked-example qa-answer"><summary>查看考点、推理和标准作答</summary>
-      <p><strong>考点定位</strong> · ${topicLink(point)} · ${technical(objective)}</p>
-      <p><strong>分步推理过程</strong></p><ol>${steps.map(step => `<li><p>${technical(step)}</p></li>`).join('')}</ol>
-      <p><strong>考场标准作答模板</strong></p><p>${technical(answer)}</p>
+    <details class="worked-example qa-answer"><summary>展开答案与解题思路</summary>
+      <p><strong>【直接结论】</strong>${technical(conclusion)}</p>
+      <p><strong>【为什么】</strong>${technical(reason)}</p>
+      <p><strong>【考场避坑】</strong>${technical(pitfall)}</p>
     </details>`).join('');
 }
 function renderChapter(ch, index) {
   const next = chapters[index + 1], prev = chapters[index - 1];
   const chapterPractice = practice.filter(item => chapterOf.get(item.point) === ch);
   const plan = chapterPlans[index];
-  const [caseTitle, solution, caseLink] = plan.example;
-  const steps = Array.isArray(solution) ? `<ol>${solution.map(step => `<li><p>${technical(step)}</p></li>`).join('')}</ol>` : `<p>${technical(solution)}</p>`;
   const select = `<label class="chapter-jump">切换章节 <select data-chapter-jump>${chapters.map((item,i) => `<option value="${item.id}" ${item===ch?'selected':''}>${pad(i+1)} ${item.title}</option>`).join('')}</select></label>`;
   return `<article class="view chapter" id="${ch.id}" aria-labelledby="${ch.id}-heading" hidden>
     ${pageTitle(ch.id, ch.title, '<span lang="zh-CN">第 ' + (index+1) + ' 章</span><span class="print-only"> / ' + ch.en + '</span>', ch.intro)}
@@ -235,9 +228,8 @@ function renderChapter(ch, index) {
       ${chapterGuide(ch,plan,index)}
       ${ch.sections.map(renderTopic).join('')}
       <section class="chapter-stage" id="${ch.id}-example" tabindex="-1"><h2>典型例题</h2>
-        ${foundationExamples[ch.id] ? renderFoundationExamples(foundationExamples[ch.id]) : `<p>${technical(caseTitle)}</p>
-        <details class="worked-example qa-answer"><summary>${Array.isArray(solution) ? '查看完整解题过程' : '查看解题思路'}</summary>${steps}<a class="screen-only" href="#${caseLink}">核对对应资料 ↗</a></details>`}
-        <h3>易错辨析</h3><p>${technical(plan.trap)}</p></section>
+        ${renderFoundationExamples(foundationExamples[ch.id])}
+        <h3>易错辨析</h3>${distinction(plan.trap)}</section>
       <section class="chapter-stage" id="${ch.id}-checkpoint" tabindex="-1"><h2>达标自测</h2>
         <p>本章 ${questionsByChapter.get(ch.id).length} 题全部作答且每题最后一次均正确，即为已达标。</p>
         <p class="chapter-stats" data-chapter-stats="${ch.id}" aria-live="polite"></p>
@@ -254,7 +246,7 @@ function renderChapter(ch, index) {
       <a href="#quiz-${ch.id}">本章自测 ↗</a>
       ${chapterPractice.length ? `<a href="#${chapterPractice[0].id}">关联课后原题 ↗</a>` : ''}
       <a href="#reference">公式与速查 ↗</a>
-      <a href="#sources">资料与校读说明 ↗</a>
+      <a href="#sources">课程与参考资料 ↗</a>
     </aside></div>
   </article>`;
 }
@@ -263,19 +255,25 @@ function renderReference() {
     ${pageTitle('reference','公式与速查','REFERENCE','按公式、相图、温度与工艺条件检索。点击首列可返回出处知识点。')}
     <nav class="section-tabs screen-only" aria-label="速查分组">${references.map(item => `<a href="#${item.id}">${item.title}</a>`).join('')}</nav>
     ${references.map(item => `<section class="topic" id="${item.id}" tabindex="-1"><h2>${item.title} <span class="en print-only" lang="en">${item.en}</span></h2>
+      ${referenceTools(item.id)}
       ${table(item.headers, item.rows, item.id)}</section>`).join('')}
   </section>`;
 }
 function renderDemo(item) {
   return `<article class="demo" id="demo-${item.id}" tabindex="-1">
     <h2>${item.title} <span class="en print-only" lang="en">${item.en}</span></h2>
-    <p class="source-line">辅助理解 · ${topicLink(item.point)} · <a href="#${item.diagram}">查看对应图示</a></p>
+    <p class="source-line">${topicLink(item.point)} · <a href="#${item.diagram}">查看对应图示</a></p>
+    ${item.modes.length?`<div class="lab-modes screen-only">${item.modes.map((m,i)=>`<button type="button" data-mode="${i}">${m}</button>`).join('')}</div>`:''}
     <div class="demo-layout">
-      <div data-figure-preview><div class="drawing-surface demo-frame" aria-hidden="true"></div>${imageZoom}</div>
+      <div class="lab-figure" data-figure-preview>
+        <div class="drawing-surface demo-frame"></div><div class="lab-tip screen-only" hidden></div>
+        <input class="lab-time screen-only" type="range" data-time min="0" max="${item.steps.length-1}" step=".001" value="0" aria-label="${item.title}进度">
+        ${imageZoom}<p class="meta">${technical(item.note)}</p>
+      </div>
       <div class="step-info">
         <ol class="steps screen-only" aria-label="演示步骤">${item.steps.map(([name],i) => `<li><button type="button" data-step="${i}"><span>${pad(i+1)}</span> ${name}</button></li>`).join('')}</ol>
         <p class="step-status screen-only" aria-live="polite"></p>
-        <ol class="print-only print-steps">${item.steps.map(([name, body]) => `<li><strong>${name}</strong>　${body}</li>`).join('')}</ol>
+        <ol class="print-only print-steps">${item.steps.map(([name, body]) => `<li><strong>${name}</strong>　${technical(Array.isArray(body)?body.join(" "):body)}</li>`).join('')}</ol>
       </div>
     </div>
     <div class="demo-controls screen-only">
@@ -305,7 +303,10 @@ function renderCheck(q, index) {
   return `<article class="question" id="${q.id}" tabindex="-1">
     <p class="question-meta"><span>${pad(index+1)} / ${q.type}</span> ${topicLink(q.point)} <span class="previous-result screen-only"></span></p>
     <form data-question="${q.id}">
-      <fieldset><legend>${technical(q.prompt)}</legend>${illustration ? figure(...illustration,true) : ''}${visual ? `<div data-figure-preview><div class="quiz-drawing drawing-surface">${visual.render()}</div>${imageZoom}</div>` : ''}
+      <fieldset><legend>${technical(q.prompt)}</legend>${illustration ? figure(...illustration,true,q.showCaption) : ''}${visual ? `<figure class="source-figure" data-figure-preview>
+        <div class="quiz-drawing drawing-surface">${visual.render()}</div>
+        <figcaption class="screen-only">${escapeHtml(q.diagramCaption)} ${imageZoom}</figcaption>
+      </figure>` : ''}
         ${fields}
       </fieldset>
       <div class="question-actions screen-only"><button class="primary" type="submit">核对答案</button><button type="button" data-retry="${q.id}">重新作答</button><button type="button" data-mark="${q.id}" aria-pressed="false">标为错题</button></div>
@@ -329,34 +330,25 @@ function renderQuiz() {
 }
 function renderPractice() {
   return `<section class="view" id="practice" hidden>
-    ${pageTitle('practice','课后原题','SOURCE EXERCISES','先口述思路或在纸上推算，再展开原资料答案。题号沿用课后练习的章号与序号。')}
+    ${pageTitle('practice','课后原题','SOURCE EXERCISES','先独立作答，再展开答案，比较自己的得分点。')}
     <nav class="section-tabs screen-only" aria-label="练习章号">${practice.filter(item => item.id.endsWith('-1')).map(item=>`<a href="#${item.id}">练习第 ${item.id.split('-')[1]} 章</a>`).join('')}</nav>
     <div class="question-list">${practice.map(item => `<article class="question original" id="${item.id}" tabindex="-1">
       <p class="question-meta"><span>练习 ${item.id.slice(2).replace('-','·')}</span> ${topicLink(item.point)}</p>
       <h2>${technical(item.prompt)}</h2>
       ${item.images.length ? `<div class="figure-grid practice-images">${item.images.map(img => figure(...img.slice(0,3),'磨损形貌对照图',true)).join('')}</div>` : ''}
-      ${suspectPractice[item.id] ? `<aside class="source-warning"><strong>原资料疑误或条件受限，暂不纳入背诵</strong><p>${technical(suspectPractice[item.id])}</p></aside>` : ''}
-      <details class="practice-answer qa-answer${suspectPractice[item.id] ? ' screen-only' : ''}" ${suspectPractice[item.id] ? 'data-source-only' : ''}><summary>${suspectPractice[item.id] ? '核对有疑点的资料原答' : '展开资料原答'}</summary>
-        <div>${item.answer.map(line => `<p>${technical(line)}</p>`).join('')}${item.images.length ? `<p>资料图注 · ${item.images.map(img => escapeHtml(img[3])).join('；')}</p>` : ''}
+      <details class="practice-answer qa-answer"><summary>展开答案</summary>
+        <div>${item.answer.map(line => `<p>${technical(line)}</p>`).join('')}${item.images.length ? `<p>从左到右 · ${item.images.map(img => escapeHtml(img[3])).join('；')}</p>` : ''}
         <p class="screen-only">${topicLink(item.point,'复习知识点 ↗')}</p></div>
       </details></article>`).join('')}</div>
   </section>`;
 }
 function renderSources() {
-  const notes = chapters.flatMap(ch => ch.sections.flatMap(t => t.notes.filter(([name]) => name === '资料核对' || name === '符号对照')
-    .map(([name, body])=>({topic:t.id,name,body}))));
   return `<section class="view" id="sources" hidden>
-    ${pageTitle('sources','资料与校读说明','SOURCES & EDITORIAL NOTES','章节按复习稿组织，课后练习用于核对知识点及补足应用题。')}
+    ${pageTitle('sources','课程与参考资料','SOURCES','按主题查阅相图、材料试验、凝固、热处理和焊接资料。')}
     <div class="prose">
-      <h2>依据材料 <span class="en" lang="en">Course materials</span></h2>
-      <ul><li>《机械制造基础-复习资料-净化版.docx》：11 部分，原有表格与图注保留在对应知识点下。</li>
-      <li>《机械制造基础-课后练习-净化版.docx》：7 章、36 道原题和 3 幅题图。相同结晶路线在正文合并，原题仍可查看。</li></ul>
-      <p>教学图与流程演示用于辅助理解。Le 与 Ld 属于可以并存的记法。原文与图示或题解条件无法互证的条目，在小节和原题旁列出，原文可按需展开核对。</p>
-      <h2>资料差异索引 <span class="en" lang="en">Source differences</span></h2>
-      <ul>${Object.entries(suspectReview).map(([id, entry]) => `<li>${topicLink(id)} · ${technical(entry.reason)}</li>`).join('')}</ul>
-      <ul>${notes.map(t => `<li>${topicLink(t.topic)} · ${t.name} · ${technical(t.body)}</li>`).join('')}</ul>
-      <h2>校读参考</h2>
-      <p>相图题按课程所附相图的数值判读。其他教材的临界点数值可能因图版而有细微差异。</p>
+      <h2>课程材料</h2>
+      <ul><li>《机械制造基础》复习资料 · 11 章</li><li>《机械制造基础》课后练习 · 36 道题</li></ul>
+      <h2>延伸阅读</h2>
       <ul><li><a href="https://mie.njit.edu/sites/mie/files/me215-4-Fall2017.pdf#page=16">NJIT 工程材料课程相图</a></li>
       <li><a href="https://www.iso.org/standard/78322.html">ISO 6892-1 拉伸试验术语</a></li>
       <li><a href="https://www.iam.kit.edu/wk/downloads/PTiM/3b-Solidification_Elements-Growth.pdf#page=46">卡尔斯鲁厄理工学院凝固课程</a></li>
@@ -522,6 +514,9 @@ function applyQuizFilter() {
     if (show) quizVisible.push(q.id);
   }
   $('#quiz-status').textContent = `本轮 ${quizVisible.filter(id=>roundAnswers.has(id)).length}/${quizVisible.length} 题 · ${chapter ? chapterStats(chapter) : '全站 ' + checks.length + ' 道自测'}`;
+  if (!chapter && quizScope !== 'wrong') {
+    $('#quiz-status').append('（01–21 为基础巩固，22–44 为综合应用，可按章节筛选专练）');
+  }
   const empty = $('#quiz-empty');
   empty.hidden = quizVisible.length !== 0;
   empty.textContent = quizScope === 'wrong' ? '当前范围没有错题。可以切换章节，或做全部自测。' : '这个范围没有自测题。';
@@ -680,53 +675,7 @@ $('#clear-dialog').addEventListener('close', event => {
   go('home');
 });
 
-function connectDemo(item) {
-  const root = document.getElementById('demo-' + item.id);
-  const frames = $('.demo-frame',root);
-  const status = $('.step-status',root);
-  const steps = $$('[data-step]',root);
-  const buttons = Object.fromEntries($$('[data-demo-control]',root).map(button => [button.dataset.demoControl,button]));
-  const speed = $('[data-speed]',root);
-  const last = item.steps.length - 1;
-  let timer, step = 0;
-  function show() {
-    frames.innerHTML = item.render(step);
-    status.textContent = `${step+1}/${last+1} · ${item.steps[step][1]}`;
-    steps.forEach((button,index) => {
-      if (index === step) button.setAttribute('aria-current','step');
-      else button.removeAttribute('aria-current');
-    });
-    buttons.play.textContent = timer ? '暂停' : step === last ? '重播' : '播放';
-    buttons.prev.disabled = step === 0;
-    buttons.next.disabled = step === last;
-  }
-  function stop() {
-    clearInterval(timer);
-    timer = undefined;
-  }
-  function seek(index) {
-    stop();
-    step = Math.max(0, Math.min(last,index));
-    show();
-  }
-  function play() {
-    if (step === last) step = 0;
-    timer = setInterval(() => {
-      step++;
-      if (step === last) stop();
-      show();
-    }, 1900 / Number(speed.value));
-    show();
-  }
-  steps.forEach((button,index) => button.addEventListener('click', () => seek(index)));
-  buttons.prev.addEventListener('click', () => seek(step-1));
-  buttons.next.addEventListener('click', () => seek(step+1));
-  buttons.reset.addEventListener('click', () => seek(0));
-  buttons.play.addEventListener('click', () => {if (timer) seek(step); else play();});
-  speed.addEventListener('change', () => {if (timer) {stop(); play();}});
-  pauseDemos.push(() => {if (timer) seek(step);});
-  show();
-}
+connectReference();
 demonstrations.forEach(connectDemo);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseDemos.forEach(pause => pause());
@@ -739,8 +688,7 @@ const searchIndex = [
     id:t.id, title:t.num + ' ' + t.title, type:ch.title, priority:20,
     parts:[
       ...(foundationLessons[t.id]?.flat(Infinity) || []),
-      ...(suspectReview[t.id] ? [suspectReview[t.id].reason] : []),
-      ...t.blocks.filter(([,text])=>typeof text !== 'string' || !suspectReview[t.id]?.test.test(text))
+      ...t.blocks
         .flatMap(([type,...parts]) => type === 'figure' ? [parts[3]] : parts.flat(Infinity)).filter(v => typeof v === 'string'),
       ...(studySupplements[t.id] ? [studySupplements[t.id].title,studySupplements[t.id].body,...(studySupplements[t.id].rows || []).flat()].filter(Boolean) : [])
     ]
@@ -795,7 +743,7 @@ function printScope() {
   const title = $('h1',current).textContent;
   const includes = $('#print-answers').checked ? '包含' : '不含';
   const label = activeView === 'quiz' ? `${title.replace('自测练习','自测')}，共 ${quizVisible.length} 题，${includes}答案与解析` :
-    activeView === 'practice' ? `课后原题，共 ${practice.length} 题，${includes}原答` :
+    activeView === 'practice' ? `课后原题，共 ${practice.length} 题，${includes}答案` :
     current.classList.contains('chapter') ? `${title}全章讲义，${includes}例题解答` : title + '全页';
   $('#print-scope').textContent = label;
 }
@@ -829,7 +777,8 @@ function preparePrint() {
     printFrames = demonstrations.map(item => {
       const frame = $('.demo-frame',document.getElementById('demo-' + item.id));
       const previous = frame.innerHTML;
-      frame.innerHTML = item.render(item.steps.length - 1);
+      const selected=frame.closest('.demo').querySelector('[data-mode][aria-pressed="true"]');
+      frame.innerHTML = item.render(item.steps.length - 1,Number(selected?.dataset.mode||0));
       return [frame,previous];
     });
   }
@@ -846,4 +795,3 @@ window.addEventListener('afterprint', () => {
 resetRound();
 updateProgress();
 route(false);
-
