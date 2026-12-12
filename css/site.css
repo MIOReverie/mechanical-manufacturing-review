@@ -290,6 +290,8 @@ dialog::backdrop { background: #1126309e; }
 .learning-guide, .chapter-stage, .chapter-summary, .core-figure, tr[id] { scroll-margin-top: 5.15rem; }
 .core-figure { margin: .85rem 0 1.1rem; padding: .65rem; border: 1px solid var(--line); background: var(--surface); }
 .core-figure img { margin-inline: auto; }
+.core-figure-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 13rem),1fr)); gap: .75rem; margin-block: .85rem 1.1rem; }
+.core-figure-grid .core-figure { margin: 0; }
 .read-figure { font-size: .88rem; margin-bottom: .55rem; }
 .read-figure strong { color: var(--accent); margin-inline-end: .3rem; }
 .source-warning { margin: .75rem 0; background: var(--accent-wash); border-inline-start: 3px solid var(--accent); padding: .65rem .85rem; }

@@ -39,7 +39,7 @@ function castDrawing(stage = 3) {
     <path class="metal" d="M373 47H424V123H468V194H72V156H265V123H373z"/>
     ${zone}
     <path class="axis" d="M350 30h47v15 M188 114v25h-49v15"/>
-    ${label(301,32,'冒口')}${label(118,105,'薄壁先凝固')}${label(294,220,'厚大部位')}${stage === 2 ? label(282,108,'金属液补缩 ↓','accent') : ''}
+    ${label(301,32,'冒口')}${label(118,105,stage === 0 ? '远端薄壁' : '薄壁先凝固')}${label(294,220,'厚大部位')}${stage === 2 ? label(282,108,'金属液补缩 ↓','accent') : ''}
     ${stage === 3 ? label(431,78,'缩孔','accent') : ''}
   `);
 }
@@ -60,6 +60,36 @@ function bendDrawing(stage = 3) {
 }
 
 const diagrams = [
+  {id:'fig-defects',point:'k-2-3',title:'空位、位错与晶界',en:'Crystal defects',caption:'三幅均为二维示意。空位位于缺失的格点；刃型位错线沿额外半原子面边缘延伸，垂直于这个截面；晶界在截面上看起来像线，在三维中是面。',render:()=>{
+    const atom=(x,y)=>`<circle class="corner" cx="${x}" cy="${y}" r="4"/>`;
+    const rows=[62,83,104,125,146];
+    return drawing('空位、刃型位错与晶界的中文对照图。',`
+      <g class="grain-box"><rect x="12" y="40" width="160" height="125"/><rect x="190" y="40" width="160" height="125"/><rect x="368" y="40" width="160" height="125"/></g>
+      ${rows.flatMap(y=>[45,66,87,108,129].filter(x=>x!==87||y!==104).map(x=>atom(x,y))).join('')}
+      <circle cx="87" cy="104" r="7" class="guide"/>
+      ${rows.flatMap(y=>[212,235,258,282,305,328].map(x=>atom(x,y))).join('')}
+      ${[62,83,104].map(y=>`<circle class="point" cx="270" cy="${y}" r="4"/>`).join('')}
+      <path class="emphasis" d="M270 110v13m-8 0h16"/>
+      <path class="emphasis" d="M447 40v125"/>
+      ${rows.flatMap(y=>[381,400,419,438].map(x=>atom(x,y))).join('')}
+      <g transform="rotate(16 487 104)">${[70,89,108,127,146].flatMap(y=>[462,482,502].map(x=>atom(x,y))).join('')}</g>
+      ${label(41,197,'点缺陷：空位')}${label(201,197,'线缺陷：刃型位错')}${label(393,197,'面缺陷：晶界')}
+    `);
+  }},
+  {id:'fig-shrinkage',point:'k-7-3',title:'收缩阶段和缺陷发生位置',en:'Casting shrinkage stages',caption:'沿冷却过程读阶段。凝固补缩不足时，末端集中液区可能留下缩孔，分散液区可能形成缩松。固态收缩受约束时，还要检查尺寸、变形和裂纹。',render:()=>drawing('液态收缩、凝固收缩、固态收缩及应观察的证据。',`
+    <g class="grain-box"><rect x="12" y="53" width="146" height="100"/><rect x="197" y="53" width="146" height="100"/><rect x="382" y="53" width="146" height="100"/></g>
+    <path class="emphasis" d="M164 102h26m159 0h26" marker-end="@arrow"/>
+    ${label(43,87,'液态收缩')}${label(226,87,'凝固收缩')}${label(411,87,'固态收缩')}
+    ${label(26,122,'观察液面下降')}${label(207,122,'观察补缩与孔洞')}${label(391,122,'观察尺寸及约束')}
+  `)},
+  {id:'fig-weld-polarity',point:'k-11-2',title:'直流正接与反接的极性对照',en:'DC electrode polarity',caption:'以焊条端的正负区分两种接法。图只表示接线定义，实际焊接按焊条说明和工艺规程选用。',render:()=>drawing('正接焊条负工件正，反接焊条正工件负。',`
+    <path class="tool" d="M104 46l12 4-27 76-12-4z M375 46l12 4-27 76-12-4z"/>
+    <path class="metal" d="M42 148h191v12H42z M307 148h191v12H307z"/>
+    <path class="guide" d="M83 126v19m271-19v19M270 32v153"/>
+    ${label(57,29,'正接')}${label(322,29,'反接')}
+    ${label(130,70,'焊条接负极（−）')}${label(397,70,'焊条接正极（＋）')}
+    ${label(61,191,'工件接正极（＋）')}${label(326,191,'工件接负极（−）')}
+  `)},
   {id:'fig-tensile',point:'k-1-1',title:'拉伸试样与测量基准',en:'Tensile specimen',caption:'同一试样在拉伸前后比较：伸长率取标距，断面收缩率取截面积。',render:()=>drawing('拉伸前的 L0、S0 与断裂后的 L1、S1 对照，拉伸力指向两端外侧。',`
     <path class="metal" d="M122 52h59l23 13h132l23-13h59v49h-59l-23-13H204l-23 13h-59z"/>
     <path class="metal" d="M109 131h58l22 12h46l29 9-4 18-25 8h-46l-22 13h-58z M281 152l26-9h43l22-12h59v60h-59l-22-13h-43l-29-8z"/>

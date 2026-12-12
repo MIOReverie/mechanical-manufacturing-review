@@ -91,6 +91,8 @@ function figure(file, width, height, caption, plain = false) {
 function renderBlocks(section) {
   const out = [];
   const blocks = section.blocks;
+  const teaching = diagrams.filter(item => item.point === section.id).map(renderDiagram).join('');
+  const firstFigure = blocks.findIndex(block => block[0] === 'figure');
   const suspect = suspectReview[section.id];
   const flagged = blocks.filter(([type,text]) => (type === 'p' || type === 'term') && suspect?.test.test(text));
   for (let index = 0; index < blocks.length; index++) {
@@ -106,12 +108,16 @@ function renderBlocks(section) {
     else if (type === 'list') out.push(`<ul>${a.map(line => `<li>${technical(line)}</li>`).join('')}</ul>`);
     else if (type === 'table') out.push(table(a[0], a.slice(1)));
     else if (type === 'figure') {
+      if (index === firstFigure) out.push(teaching);
       const images = [], core = [];
       let supplementalTitle;
       while (index < blocks.length && blocks[index][0] === 'figure') {
         const [file, width, height, caption] = blocks[index].slice(1);
         const instruction = coreFigures[file];
-        if (instruction) core.push(`<div class="core-figure" id="source-${file.slice(0,-4)}" tabindex="-1">
+        if (file === 'review-13.jpg') {
+          images.push(figure(file,width,height,caption));
+          supplementalTitle = '原资料英文标注图（补充对照）';
+        } else if (instruction) core.push(`<div class="core-figure" id="source-${file.slice(0,-4)}" tabindex="-1">
           <p class="read-figure"><strong>怎么读</strong> ${technical(instruction)}</p>${figure(file,width,height,caption)}</div>`);
         else {
           supplementalTitle ??= caption.replace(/^图\s[\d-]+\s+/, '');
@@ -120,13 +126,16 @@ function renderBlocks(section) {
         index++;
       }
       index--;
-      if (core.length) out.push(core.join(''));
+      if (core.length === 1) out.push(core[0]);
+      else if (core.length > 1) out.push(`<div class="core-figure-grid">${core.join('')}</div>`);
       if (images.length) {
         const title = images.length > 1 && galleryTitles[section.id] || '查看' + supplementalTitle + (images.length > 1 ? '等资料图' : '');
-        out.push(`<details class="source-gallery"><summary>${escapeHtml(title)} <span class="figure-count">${images.length} 幅</span></summary><div class="figure-grid">${images.join('')}</div></details>`);
+        const englishArchive = blocks[index][1] === 'review-13.jpg';
+        out.push(`<details class="source-gallery${englishArchive ? ' screen-only' : ''}" ${englishArchive ? 'data-source-only' : ''}><summary>${escapeHtml(title)} <span class="figure-count">${images.length} 幅</span></summary><div class="figure-grid">${images.join('')}</div></details>`);
       }
     }
   }
+  if (firstFigure === -1) out.push(teaching);
   return out.join('');
 }
 function renderDiagram(item) {
@@ -147,7 +156,6 @@ function renderTopic(topic) {
     <${tag}><span class="point-number">${topic.num}</span> ${escapeHtml(topic.title)}</${tag}>
     ${topic.notes.map(([label, body]) => `<aside class="study-note"><strong>${label}</strong> <span>${technical(body)}</span></aside>`).join('')}
     ${firstChild !== topic ? `<p class="source-line">从 ${topicLink(firstChild.id)} 开始。</p>` : ''}
-    ${diagrams.filter(item => item.point === topic.id).map(renderDiagram).join('')}
     ${renderBlocks(topic)}
     ${addition ? `<div class="study-supplement"><p><strong>${addition.title}</strong> <span class="meta">${addition.source ? '课后练习补充' : '辅助理解'}</span></p>
       ${addition.body ? `<p>${addition.body}</p>` : table(addition.headers, addition.rows)}</div>` : ''}
