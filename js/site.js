@@ -87,7 +87,7 @@ function table(headers, rows, referenceId = '') {
 }
 const imageZoom = '<button type="button" class="image-zoom screen-only" data-image-zoom aria-haspopup="dialog">放大看图</button>';
 function figure(file, width, height, caption, plain = false, showCaption = !plain) {
-  const caution = !plain && figureGuides[file];
+  const caution = !plain && (figureGuides[file] || coreFigures[file]);
   return `<figure class="source-figure" data-figure-preview><img src="./assets/source/${file}" width="${width}" height="${height}" loading="lazy" alt="${escapeHtml(caption)}">
     <figcaption${plain ? ' class="screen-only"' : ''}>${showCaption ? escapeHtml(caption) : ''} ${imageZoom}
     ${caution ? `<p class="figure-caution"><strong>看图抓重点：</strong>${escapeHtml(caution)}</p>` : ''}</figcaption></figure>`;
@@ -106,7 +106,7 @@ function renderBlocks(section) {
     else if (type === 'figure') {
       if (index === firstFigure) out.push(teaching);
       const images = [], core = [];
-      let supplementalTitle;
+      let supplementalTitle = '本节配图';
       while (index < blocks.length && blocks[index][0] === 'figure') {
         const [file, width, height, caption] = blocks[index].slice(1);
         const situated = diagrams.find(item => item.point === section.id && item.beforeSource === file);
@@ -116,9 +116,8 @@ function renderBlocks(section) {
           images.push(figure(file,width,height,caption));
           supplementalTitle = '英文术语对照图';
         } else if (instruction) core.push(`<div class="core-figure" id="source-${file.slice(0,-4)}" tabindex="-1">
-          <p class="read-figure"><strong>怎么读</strong> ${technical(instruction)}</p>${figure(file,width,height,caption)}</div>`);
+          ${figure(file,width,height,caption)}</div>`);
         else {
-          supplementalTitle ??= caption.replace(/^图\s[\d-]+\s+/, '');
           images.push(figure(file,width,height,caption));
         }
         index++;
@@ -127,7 +126,7 @@ function renderBlocks(section) {
       if (core.length === 1) out.push(core[0]);
       else if (core.length > 1) out.push(`<div class="core-figure-grid">${core.join('')}</div>`);
       if (images.length) {
-        const title = images.length > 1 && galleryTitles[section.id] || '查看' + supplementalTitle + (images.length > 1 ? '等配图' : '');
+        const title = (images.length > 1 && galleryTitles[section.id]) || '查看' + supplementalTitle;
         const englishArchive = blocks[index][1] === 'review-13.jpg';
         out.push(`<details class="source-gallery${englishArchive ? ' screen-only' : ''}" ${englishArchive ? 'data-source-only' : ''}><summary>${escapeHtml(title)} <span class="figure-count">${images.length} 幅</span></summary><div class="figure-grid">${images.join('')}</div></details>`);
       }
