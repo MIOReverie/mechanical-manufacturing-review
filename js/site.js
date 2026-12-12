@@ -56,8 +56,9 @@ function save() {
 }
 
 const symbols = {Rm:'R|m',Re:'R|e',Fm:'F|m',Fe:'F|e',Fb:'F|b',S0:'S|0',S1:'S|1',L0:'L|0',L1:'L|1',Ac1:'A|c1',Ac3:'A|c3',
-  Accm:'A|ccm',AC1:'A|C1',AC3:'A|C3',ACcm:'A|Ccm',T1:'T|1',Tm:'T|m',Ak:'A|k',αk:'α|k',VK:'V|K',Fe3C:'Fe|3|C'};
-const typographyTokens = /Fe3C|(?<![A-Za-z0-9])(?:Accm|ACcm|AC[13]|Ac[13]|R[me]|F[mb]|Fe(?=\s*[/／=＝])|[SL][01]|T[1m]|Ak|αk|VK)(?![A-Za-z0-9])|[−-]?\d+(?:\.\d+)?(?:\s*[~～–−-]\s*\d+(?:\.\d+)?\s*)?(?:\s*(?:℃|°C|MPa|HRC|HB|mm|μm|J\/m²|K|N|%C?))|\d+(?:\.\d+)?\s*[~～–]\s*\d+(?:\.\d+)?/g;
+  Accm:'A|ccm',AC1:'A|C1',AC3:'A|C3',ACcm:'A|Ccm',T1:'T|1',Tm:'T|m',Ak:'A|k',αk:'α|k',VK:'V|K',Fe3C:'Fe|3|C',
+  'Rp0.2':'R|p0.2','σb':'σ|b','σs':'σ|s','σe':'σ|e','v形核':'v|形核','v长大':'v|长大','T再':'T|再','T熔':'T|熔','Cₗ':'C|左','Cᵣ':'C|右','fₗ':'f|左'};
+const typographyTokens = /Fe3C|σ[bse]|v形核|v长大|T再|T熔|Cₗ|Cᵣ|fₗ|(?<![A-Za-z0-9])(?:Rp0\.2|Accm|ACcm|AC[13]|Ac[13]|R[me]|F[mb]|Fe(?=\s*[/／=＝])|[SL][01]|T[1m]|Ak|αk|VK)(?![A-Za-z0-9])|[−-]?\d+(?:\.\d+)?(?:\s*[~～–−-]\s*\d+(?:\.\d+)?\s*)?(?:\s*(?:℃|°C|MPa|HRC|HBW|HBS|HB|mm²|mm|μm|J\/cm²|J\/m²|K|N|%C?))|\d+(?:\.\d+)?\s*[~～–]\s*\d+(?:\.\d+)?/g;
 function technical(value) {
   const source = String(value);
   let result = '', end = 0;
@@ -150,6 +151,15 @@ function renderDiagram(item) {
     <p>辅助理解 · ${item.caption}</p>${imageZoom}${item.demo ? ` <a class="screen-only" href="#demo-${item.demo}">逐步操作 ↗</a>` : ''}</figcaption>
   </figure>`;
 }
+function renderFoundation(topic, heading) {
+  const entry = foundationLessons[topic.id];
+  if (!entry) return '';
+  const [principle, comparison, pitfalls, rows] = entry;
+  return `<${heading}>核心原理与物理图像</${heading}><p>${technical(principle)}</p>
+  <${heading}>公式、关键数据与工艺对照</${heading}><p>${technical(comparison)}</p>
+  ${rows ? table(rows[0],rows.slice(1)) : ''}
+  <${heading}>易错辨析与考场避坑</${heading}><p>${technical(pitfalls)}</p>`;
+}
 function renderTopic(topic) {
   const nested = topic.num.split('.').length > 2;
   const tag = nested ? 'h3' : 'h2';
@@ -162,6 +172,7 @@ function renderTopic(topic) {
     ${topic.notes.map(([label, body]) => `<aside class="study-note"><strong>${label}</strong> <span>${technical(body)}</span></aside>`).join('')}
     ${firstChild !== topic ? `<p class="source-line">从 ${topicLink(firstChild.id)} 开始。</p>` : ''}
     ${renderBlocks(topic)}
+    ${renderFoundation(topic,nested ? 'h4' : 'h3')}
     ${addition ? `<div class="study-supplement"><p><strong>${addition.title}</strong> <span class="meta">${addition.source ? '课后练习补充' : '辅助理解'}</span></p>
       ${addition.body ? `<p>${addition.body}</p>` : table(addition.headers, addition.rows)}</div>` : ''}
     ${demos.length || linked.length ? `<div class="topic-links screen-only">${demos.map(item => `<a href="#demo-${item.id}">操作演示 ↗</a>`).join('')}
@@ -198,6 +209,15 @@ function chapterGuide(ch, plan, index) {
   </section>
   <div class="source-line"><span>资料定位 · 复习资料第 ${index+1} 部分</span></div>`;
 }
+function renderFoundationExamples(examples) {
+  return examples.map(([prompt, point, objective, steps, answer], index) => `
+    <h3>例 ${index+1}</h3><p>${technical(prompt)}</p>
+    <details class="worked-example qa-answer"><summary>查看考点、推理和标准作答</summary>
+      <p><strong>考点定位</strong> · ${topicLink(point)} · ${technical(objective)}</p>
+      <p><strong>分步推理过程</strong></p><ol>${steps.map(step => `<li><p>${technical(step)}</p></li>`).join('')}</ol>
+      <p><strong>考场标准作答模板</strong></p><p>${technical(answer)}</p>
+    </details>`).join('');
+}
 function renderChapter(ch, index) {
   const next = chapters[index + 1], prev = chapters[index - 1];
   const chapterPractice = practice.filter(item => chapterOf.get(item.point) === ch);
@@ -214,8 +234,9 @@ function renderChapter(ch, index) {
     <div class="chapter-layout"><div>
       ${chapterGuide(ch,plan,index)}
       ${ch.sections.map(renderTopic).join('')}
-      <section class="chapter-stage" id="${ch.id}-example" tabindex="-1"><h2>典型例题</h2><p>${technical(caseTitle)}</p>
-        <details class="worked-example qa-answer"><summary>${Array.isArray(solution) ? '查看完整解题过程' : '查看解题思路'}</summary>${steps}<a class="screen-only" href="#${caseLink}">核对对应资料 ↗</a></details>
+      <section class="chapter-stage" id="${ch.id}-example" tabindex="-1"><h2>典型例题</h2>
+        ${foundationExamples[ch.id] ? renderFoundationExamples(foundationExamples[ch.id]) : `<p>${technical(caseTitle)}</p>
+        <details class="worked-example qa-answer"><summary>${Array.isArray(solution) ? '查看完整解题过程' : '查看解题思路'}</summary>${steps}<a class="screen-only" href="#${caseLink}">核对对应资料 ↗</a></details>`}
         <h3>易错辨析</h3><p>${technical(plan.trap)}</p></section>
       <section class="chapter-stage" id="${ch.id}-checkpoint" tabindex="-1"><h2>达标自测</h2>
         <p>本章 ${questionsByChapter.get(ch.id).length} 题全部作答且每题最后一次均正确，即为已达标。</p>
@@ -717,6 +738,7 @@ const searchIndex = [
   ...chapters.flatMap(ch => ch.sections.filter(t=>firstTopic(t)===t).map(t => ({
     id:t.id, title:t.num + ' ' + t.title, type:ch.title, priority:20,
     parts:[
+      ...(foundationLessons[t.id]?.flat(Infinity) || []),
       ...(suspectReview[t.id] ? [suspectReview[t.id].reason] : []),
       ...t.blocks.filter(([,text])=>typeof text !== 'string' || !suspectReview[t.id]?.test.test(text))
         .flatMap(([type,...parts]) => type === 'figure' ? [parts[3]] : parts.flat(Infinity)).filter(v => typeof v === 'string'),
