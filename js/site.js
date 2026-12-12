@@ -84,14 +84,17 @@ function table(headers, rows, referenceId = '') {
         ${cells.slice(1).map((cell, i) => `<td role="cell"><span class="mobile-cell-label" aria-hidden="true">${escapeHtml(label(headers[i+1]))}</span><span>${technical(cell)}</span></td>`).join('')}</tr>`;
     }).join('')}</tbody></table></div>`;
 }
+const imageZoom = '<button type="button" class="image-zoom screen-only" data-image-zoom aria-haspopup="dialog">放大看图</button>';
 function figure(file, width, height, caption, plain = false) {
-  return `<figure class="source-figure"><img src="./assets/source/${file}" width="${width}" height="${height}" loading="lazy" alt="${escapeHtml(caption)}">
-    ${plain ? '' : `<figcaption>${escapeHtml(caption)} <a class="screen-only" href="./assets/source/${file}" target="_blank" rel="noopener" aria-label="查看原尺寸：${escapeHtml(caption)}">原图 ↗</a></figcaption>`}</figure>`;
+  const caution = !plain && figureCautions[file];
+  return `<figure class="source-figure" data-figure-preview><img src="./assets/source/${file}" width="${width}" height="${height}" loading="lazy" alt="${escapeHtml(caption)}">
+    <figcaption${plain ? ' class="screen-only"' : ''}>${plain ? '' : escapeHtml(caption)} ${imageZoom}
+    ${caution ? `<p class="figure-caution"><strong>读图限制</strong> ${escapeHtml(caution)}</p>` : ''}</figcaption></figure>`;
 }
 function renderBlocks(section) {
   const out = [];
   const blocks = section.blocks;
-  const teaching = diagrams.filter(item => item.point === section.id).map(renderDiagram).join('');
+  const teaching = diagrams.filter(item => item.point === section.id && !item.beforeSource).map(renderDiagram).join('');
   const firstFigure = blocks.findIndex(block => block[0] === 'figure');
   const suspect = suspectReview[section.id];
   const flagged = blocks.filter(([type,text]) => (type === 'p' || type === 'term') && suspect?.test.test(text));
@@ -113,6 +116,8 @@ function renderBlocks(section) {
       let supplementalTitle;
       while (index < blocks.length && blocks[index][0] === 'figure') {
         const [file, width, height, caption] = blocks[index].slice(1);
+        const situated = diagrams.find(item => item.point === section.id && item.beforeSource === file);
+        if (situated) out.push(renderDiagram(situated));
         const instruction = coreFigures[file];
         if (file === 'review-13.jpg') {
           images.push(figure(file,width,height,caption));
@@ -139,10 +144,10 @@ function renderBlocks(section) {
   return out.join('');
 }
 function renderDiagram(item) {
-  return `<figure id="${item.id}" class="teaching-figure" tabindex="-1">
+  return `<figure id="${item.id}" class="teaching-figure" tabindex="-1" data-figure-preview>
     <div class="drawing-surface">${item.render()}</div>
     <figcaption><strong>${item.title} <span class="en print-only" lang="en">${item.en}</span></strong>
-    <p>辅助理解 · ${item.caption}</p>${item.demo ? `<a class="screen-only" href="#demo-${item.demo}">逐步操作 ↗</a>` : ''}</figcaption>
+    <p>辅助理解 · ${item.caption}</p>${imageZoom}${item.demo ? ` <a class="screen-only" href="#demo-${item.demo}">逐步操作 ↗</a>` : ''}</figcaption>
   </figure>`;
 }
 function renderTopic(topic) {
@@ -245,7 +250,7 @@ function renderDemo(item) {
     <h2>${item.title} <span class="en print-only" lang="en">${item.en}</span></h2>
     <p class="source-line">辅助理解 · ${topicLink(item.point)} · <a href="#${item.diagram}">查看对应图示</a></p>
     <div class="demo-layout">
-      <div class="drawing-surface demo-frame" aria-hidden="true"></div>
+      <div data-figure-preview><div class="drawing-surface demo-frame" aria-hidden="true"></div>${imageZoom}</div>
       <div class="step-info">
         <ol class="steps screen-only" aria-label="演示步骤">${item.steps.map(([name],i) => `<li><button type="button" data-step="${i}"><span>${pad(i+1)}</span> ${name}</button></li>`).join('')}</ol>
         <p class="step-status screen-only" aria-live="polite"></p>
@@ -279,7 +284,7 @@ function renderCheck(q, index) {
   return `<article class="question" id="${q.id}" tabindex="-1">
     <p class="question-meta"><span>${pad(index+1)} / ${q.type}</span> ${topicLink(q.point)} <span class="previous-result screen-only"></span></p>
     <form data-question="${q.id}">
-      <fieldset><legend>${technical(q.prompt)}</legend>${illustration ? figure(...illustration,true) : ''}${visual ? `<div class="quiz-drawing drawing-surface">${visual.render()}</div>` : ''}
+      <fieldset><legend>${technical(q.prompt)}</legend>${illustration ? figure(...illustration,true) : ''}${visual ? `<div data-figure-preview><div class="quiz-drawing drawing-surface">${visual.render()}</div>${imageZoom}</div>` : ''}
         ${fields}
       </fieldset>
       <div class="question-actions screen-only"><button class="primary" type="submit">核对答案</button><button type="button" data-retry="${q.id}">重新作答</button><button type="button" data-mark="${q.id}" aria-pressed="false">标为错题</button></div>
@@ -355,6 +360,39 @@ function renderPaths() {
 }
 
 $('#views').innerHTML = chapters.map(renderChapter).join('') + renderReference() + renderLab() + renderQuiz() + renderPractice() + renderSources();
+const imageDialog = $('#image-dialog');
+const imagePan = $('.image-pan',imageDialog);
+let imageTrigger;
+$('#main').addEventListener('click', event => {
+  const button = event.target.closest('[data-image-zoom]');
+  if (!button) return;
+  const source = button.closest('[data-figure-preview]').querySelector('img, svg');
+  const copy = source.cloneNode(true);
+  const previewTitle = source.getAttribute('alt') || source.querySelector('title')?.textContent;
+  if (source instanceof SVGElement) {
+    for (const item of $$('[id]',copy)) {
+      const id = item.id;
+      item.id += '-preview';
+      for (const node of [copy,...$$('*',copy)]) {
+        for (const attr of [...node.attributes]) {
+          if (attr.value === id || attr.value === `url(#${id})`) node.setAttribute(attr.name,attr.value.replace(id,item.id));
+        }
+      }
+    }
+  } else {
+    copy.loading = 'eager';
+    copy.style.width = Math.max(Number(source.getAttribute('width')),640) + 'px';
+  }
+  $('#image-title').textContent = previewTitle || '放大看图';
+  imagePan.replaceChildren(copy);
+  imageTrigger = button;
+  imageDialog.showModal();
+  imagePan.scrollTo(0,0);
+});
+imageDialog.addEventListener('close', () => {
+  imagePan.replaceChildren();
+  imageTrigger?.focus({preventScroll:true});
+});
 $('#feature-svg').innerHTML = heatDrawing();
 renderPaths();
 const views = $$('.view');

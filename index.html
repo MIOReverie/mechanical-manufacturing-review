@@ -92,6 +92,11 @@
     <label class="check-label"><input type="checkbox" id="print-answers"> 附答案与解析 <span lang="en">Include answers</span></label>
     <button class="primary" type="button" id="print-now">打开打印预览</button>
   </dialog>
+  <dialog id="image-dialog" aria-labelledby="image-title">
+    <div class="dialog-head"><h2 id="image-title">放大看图</h2><form method="dialog"><button aria-label="关闭看图">×</button></form></div>
+    <p id="image-hint">图比窗口宽时，可左右滑动查看细节。</p>
+    <div class="image-pan" tabindex="0" aria-label="放大图，可横向滚动"></div>
+  </dialog>
   <dialog id="clear-dialog" aria-labelledby="clear-title">
     <div class="dialog-head"><h2 id="clear-title">清除本机学习记录？</h2><form method="dialog"><button aria-label="关闭清除确认">×</button></form></div>
     <p>章节完成状态、答题记录及错题标记都会清除。</p>

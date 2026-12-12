@@ -60,6 +60,14 @@ function bendDrawing(stage = 3) {
 }
 
 const diagrams = [
+  {id:'fig-bend-fibres',point:'k-10-4',beforeSource:'review-76.jpg',title:'弯曲线与纤维方向',en:'Bend line and grain direction',caption:'细实线表示板料纤维方向，粗虚线表示弯曲线。按原资料的单向弯曲例，能调整排样时优先让弯曲线与纤维方向垂直。',render:()=>drawing('从左到右依次为弯曲线与纤维平行、垂直和斜交。',`
+    <g class="grain-box"><rect x="15" y="52" width="155" height="112"/><rect x="192" y="52" width="155" height="112"/><rect x="369" y="52" width="155" height="112"/></g>
+    ${[15,192,369].flatMap(x=>[70,86,102,118,134,150].map(y=>`<path class="line" d="M${x+12} ${y}h131"/>`)).join('')}
+    <path class="emphasis differential" d="M27 110h131M269 56v104M388 151l118-86"/>
+    ${label(84,186,'甲')}${label(262,186,'乙')}${label(439,186,'丙')}
+    <path class="line" d="M95 211h24"/><path class="emphasis differential" d="M288 211h28"/>
+    ${label(127,217,'纤维方向')}${label(326,217,'弯曲线')}
+  `)},
   {id:'fig-defects',point:'k-2-3',title:'空位、位错与晶界',en:'Crystal defects',caption:'三幅均为二维示意。空位位于缺失的格点；刃型位错线沿额外半原子面边缘延伸，垂直于这个截面；晶界在截面上看起来像线，在三维中是面。',render:()=>{
     const atom=(x,y)=>`<circle class="corner" cx="${x}" cy="${y}" r="4"/>`;
     const rows=[62,83,104,125,146];

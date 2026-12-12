@@ -199,6 +199,13 @@ summary span { margin-left: .4em; color: var(--muted); font-weight: 400; }
 .source-figure img { display: block; object-fit: contain; width: auto; height: auto; max-height: 32rem; background: #fff; }
 .source-figure figcaption, .teaching-figure figcaption { padding: .4rem 0; font-size: .83rem; color: var(--muted); }
 .source-figure a { white-space: nowrap; }
+.image-zoom { min-height: 36px; padding: .22rem .55rem; font-size: .8rem; margin-top: .3rem; }
+.figure-caution { margin-top: .45rem; padding-inline-start: .55rem; border-inline-start: 2px solid var(--accent); }
+#image-dialog { width: min(68rem, calc(100% - 1.5rem)); max-width: none; }
+#image-hint { margin-bottom: .55rem; font-size: .84rem; color: var(--muted); }
+.image-pan { overflow: auto; max-height: 64dvh; border: 1px solid var(--line); background: var(--surface); }
+.image-pan img { display: block; width: auto; max-width: none; height: auto; }
+.image-pan .drawing { width: 720px; max-width: none; }
 .teaching-figure { margin: .9rem 0 1.15rem; max-width: 40rem; }
 .teaching-figure p { margin: .25rem 0; }
 .teaching-figure strong { color: var(--ink); }
