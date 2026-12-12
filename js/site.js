@@ -91,12 +91,16 @@ function figure(file, width, height, caption, plain = false) {
 function renderBlocks(section) {
   const out = [];
   const blocks = section.blocks;
+  const suspect = suspectReview[section.id];
+  const flagged = blocks.filter(([type,text]) => (type === 'p' || type === 'term') && suspect?.test.test(text));
   for (let index = 0; index < blocks.length; index++) {
     const [type, a, b] = blocks[index];
-    const suspect = suspectReview[section.id];
-    if ((type === 'p' || type === 'term') && suspect?.test.test(a)) {
-      out.push(`<aside class="source-warning"><strong>原资料疑误，暂不纳入背诵</strong><p>${technical(suspect.reason)}</p>
-        <details><summary>查看需核对的原文</summary><p>${technical(a + (b || ''))}</p></details></aside>`);
+    if (flagged.includes(blocks[index])) {
+      if (blocks[index] === flagged[0]) {
+        out.push(`<aside class="source-warning"><strong>校读说明</strong><p>${technical(suspect.reason)}</p>
+          <details class="screen-only" data-source-only><summary>查看原稿疑句（不作背诵依据）</summary>
+          ${flagged.map(([,text,body]) => `<p>${technical(text + (body || ''))}</p>`).join('')}</details></aside>`);
+      }
     } else if (type === 'p') out.push(`<p>${technical(a)}</p>`);
     else if (type === 'term') out.push(`<p><strong>${technical(a)}</strong>${technical(b)}</p>`);
     else if (type === 'list') out.push(`<ul>${a.map(line => `<li>${technical(line)}</li>`).join('')}</ul>`);
@@ -298,7 +302,7 @@ function renderPractice() {
       <h2>${technical(item.prompt)}</h2>
       ${item.images.length ? `<div class="figure-grid practice-images">${item.images.map(img => figure(...img.slice(0,3),'磨损形貌对照图',true)).join('')}</div>` : ''}
       ${suspectPractice[item.id] ? `<aside class="source-warning"><strong>原资料疑误或条件受限，暂不纳入背诵</strong><p>${technical(suspectPractice[item.id])}</p></aside>` : ''}
-      <details class="practice-answer qa-answer"><summary>${suspectPractice[item.id] ? '核对有疑点的资料原答' : '展开资料原答'}</summary>
+      <details class="practice-answer qa-answer${suspectPractice[item.id] ? ' screen-only' : ''}" ${suspectPractice[item.id] ? 'data-source-only' : ''}><summary>${suspectPractice[item.id] ? '核对有疑点的资料原答' : '展开资料原答'}</summary>
         <div>${item.answer.map(line => `<p>${technical(line)}</p>`).join('')}${item.images.length ? `<p>资料图注 · ${item.images.map(img => escapeHtml(img[3])).join('；')}</p>` : ''}
         <p class="screen-only">${topicLink(item.point,'复习知识点 ↗')}</p></div>
       </details></article>`).join('')}</div>
@@ -315,7 +319,15 @@ function renderSources() {
       <li>《机械制造基础-课后练习-净化版.docx》：7 章、36 道原题和 3 幅题图。相同结晶路线在正文合并，原题仍可查看。</li></ul>
       <p>教学图与流程演示用于辅助理解。Le 与 Ld 属于可以并存的记法。原文与图示或题解条件无法互证的条目，在小节和原题旁列出，原文可按需展开核对。</p>
       <h2>资料差异索引 <span class="en" lang="en">Source differences</span></h2>
+      <ul>${Object.entries(suspectReview).map(([id, entry]) => `<li>${topicLink(id)} · ${technical(entry.reason)}</li>`).join('')}</ul>
       <ul>${notes.map(t => `<li>${topicLink(t.topic)} · ${t.name} · ${technical(t.body)}</li>`).join('')}</ul>
+      <h2>校读参考</h2>
+      <p>相图题按课程所附相图的数值判读。其他教材的临界点数值可能因图版而有细微差异。</p>
+      <ul><li><a href="https://mie.njit.edu/sites/mie/files/me215-4-Fall2017.pdf#page=16">NJIT 工程材料课程相图</a></li>
+      <li><a href="https://www.iso.org/standard/78322.html">ISO 6892-1 拉伸试验术语</a></li>
+      <li><a href="https://www.iam.kit.edu/wk/downloads/PTiM/3b-Solidification_Elements-Growth.pdf#page=46">卡尔斯鲁厄理工学院凝固课程</a></li>
+      <li><a href="https://www.asminternational.org/results/-/journal_content/56/42403430/PUBLICATION/">ASM 钢的热处理参考</a></li>
+      <li><a href="https://www.twi-global.com/technical-knowledge/faqs/faq-when-manual-metal-arc-welding-which-electrode-polarity-should-i-use">TWI 焊条极性说明</a></li></ul>
       <h2>学习记录 <span class="en" lang="en">Learning records</span></h2>
       <p>进度仅保存在当前浏览器和站点路径下。更换浏览器、域名、项目路径或本地端口时，记录各自独立。</p>
     </div>
@@ -659,6 +671,7 @@ const searchIndex = [
   ...chapters.flatMap(ch => ch.sections.filter(t=>firstTopic(t)===t).map(t => ({
     id:t.id, title:t.num + ' ' + t.title, type:ch.title, priority:20,
     parts:[
+      ...(suspectReview[t.id] ? [suspectReview[t.id].reason] : []),
       ...t.blocks.filter(([,text])=>typeof text !== 'string' || !suspectReview[t.id]?.test.test(text))
         .flatMap(([type,...parts]) => type === 'figure' ? [parts[3]] : parts.flat(Infinity)).filter(v => typeof v === 'string'),
       ...(studySupplements[t.id] ? [studySupplements[t.id].title,studySupplements[t.id].body,...(studySupplements[t.id].rows || []).flat()].filter(Boolean) : [])
@@ -739,7 +752,7 @@ function preparePrint() {
   preparingPrint = true;
   document.body.classList.toggle('include-answers', $('#print-answers').checked);
   const current = document.getElementById(activeView);
-  detailsToClose = $$('details:not([open])',current).filter(details => !details.classList.contains('qa-answer') || $('#print-answers').checked);
+  detailsToClose = $$('details:not([open]):not([data-source-only])',current).filter(details => !details.classList.contains('qa-answer') || $('#print-answers').checked);
   detailsToClose.forEach(details => {details.open = true;});
   previousImageLoading = $$('img[loading="lazy"]',current);
   previousImageLoading.forEach(image => {image.loading = 'eager';});

@@ -401,6 +401,7 @@ tr[id]:target { outline: 2px solid var(--accent); outline-offset: -2px; }
   .qa-answer { display: none !important; }
   .include-answers .qa-answer { display: block !important; }
   .include-answers .qa-answer[hidden] { display: block !important; }
+  .include-answers .qa-answer[data-source-only] { display: none !important; }
   .choice input,.numeric input { appearance: none; border: 1px solid #777; background: #fff; }
   .choice input { border-radius: 50%; }
   .numeric input { width: 5rem; color: transparent; }
