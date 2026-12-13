@@ -100,13 +100,13 @@ function figure(file, width, height, caption, plain = false, showCaption = !plai
     <figcaption${plain ? ' class="screen-only"' : ''}>${showCaption ? escapeHtml(caption) : ''} ${imageZoom}
 </figcaption></figure>`;
 }
-function renderTopic(topic) {
+function renderTopic(topic, prefix = '') {
   const core = [], images = [], comparisons = [];
   let group = '';
   for (const [kind, value, ...args] of topic.blocks) {
     if (kind === 'sub') {
       group = value;
-      core.push(`<h4 id="${args[0]}" tabindex="-1">${escapeHtml(value)}</h4>`);
+      core.push(`<h4 id="${prefix}${args[0]}" tabindex="-1">${escapeHtml(value)}</h4>`);
     } else if (kind === 'figure') {
       images.push(figure(value,...args));
     } else if (kind === 'compare') {
@@ -118,7 +118,7 @@ function renderTopic(topic) {
       core.push(`<p>${key ? '<strong>'+technical(key)+'</strong>' : ''}${technical(value.slice(key.length))}</p>`);
     }
   }
-  return `<section class="topic exam" id="${topic.id}" tabindex="-1">
+  return `<section class="topic exam" id="${prefix}${topic.id}" tabindex="-1">
     <h2><span class="point-number">${topic.num}</span> ${escapeHtml(topic.title)}</h2>
     <h3>核心定义与结论</h3>${core.join('')}
     <h3>PPT 原图导读</h3>${images.length ? '<div class="figure-grid">'+images.join('')+'</div>' : '<p class="meta">本节无配图</p>'}
@@ -153,7 +153,7 @@ function renderChapter(ch, index) {
       <option value="${ch.id}-checkpoint">达标自测</option><option value="${ch.id}-summary">考前小结</option>
       </select></label><a class="button" href="#quiz-${ch.id}">本章自测</a></div></div>
     <div class="chapter-layout"><div>
-      ${ch.sections.map(renderTopic).join('')}
+      ${ch.sections.map(t => renderTopic(t)).join('')}
       <section class="chapter-stage" id="${ch.id}-checkpoint" tabindex="-1"><h2>达标自测</h2>
         <p>本章 ${questionsByChapter.get(ch.id).length} 题全部作答且每题最后一次均正确，即为已达标。</p>
         <p class="chapter-stats" data-chapter-stats="${ch.id}" aria-live="polite"></p>
@@ -174,6 +174,29 @@ function renderChapter(ch, index) {
     </aside></div>
   </article>`;
 }
+function renderBook() {
+  const book = $('#book');
+  if (book.childElementCount) return;
+  book.innerHTML = pageTitle('book','全书通读','FULL REVIEW','11 章连续阅读 · 正文、原图、速记与考前小结') +
+    `<nav class="book-nav screen-only" aria-label="通读目录">
+      <select aria-label="跳到指定章节" data-section-jump>
+        ${chapters.map((ch,i)=>`<option value="book-${ch.id}">第 ${i+1} 章　${escapeHtml(ch.title)}</option>`).join('')}
+      </select><a href="#book">回到顶部 ↑</a>
+    </nav>` +
+    chapters.map((ch,i)=>`<article class="book-part" id="book-${ch.id}" tabindex="-1">
+      <h2><span class="eyebrow">第 ${i+1} 章</span> ${escapeHtml(ch.title)}</h2>
+      ${ch.sections.map(t => renderTopic(t,'book-')).join('')}
+      <section class="chapter-summary"><h2>考前小结</h2><p>${technical(ch.summary)}</p></section>
+    </article>`).join('');
+}
+
+function syncBookChapter() {
+  const nav = $('.book-nav');
+  const limit = nav.getBoundingClientRect().bottom + 32;
+  const part = $$('.book-part').filter(el => el.getBoundingClientRect().top <= limit).at(-1);
+  $('select',nav).value = part?.id || 'book-ch-1';
+}
+
 function renderReference() {
   return `<section class="view" id="reference" hidden>
     ${pageTitle('reference','公式与速查','REFERENCE','按公式、相图、温度与工艺条件检索。点击首列可返回出处知识点。')}
@@ -285,7 +308,7 @@ function renderPaths() {
     <ol>${task.steps.map(([id,label])=>`<li><a href="#${id}">${label}</a></li>`).join('')}</ol></section>`).join('');
 }
 
-$('#views').innerHTML = chapters.map(renderChapter).join('') + renderReference() + renderLab() + renderQuiz() + renderPractice() + renderSources();
+$('#views').innerHTML = '<section class="view" id="book" hidden></section>' + chapters.map(renderChapter).join('') + renderReference() + renderLab() + renderQuiz() + renderPractice() + renderSources();
 const imageDialog = $('#image-dialog');
 const imagePan = $('.image-pan',imageDialog);
 let imageTrigger;
@@ -441,6 +464,7 @@ function applyQuizFilter() {
 function route(moveFocus = true) {
   const raw = location.hash.slice(1);
   if (raw === 'main') return;
+  if (raw === 'book' || raw.startsWith('book-')) renderBook();
   const topic = topics.get(raw);
   const target = document.getElementById(topic ? firstTopic(topic).id : raw);
   const filter = /^(quiz|wrong)-(ch-\d+)$/.exec(raw);
@@ -451,6 +475,7 @@ function route(moveFocus = true) {
   if (destination.id === 'quiz' && (activeView !== 'quiz' || activeRoute !== raw)) resetRound();
   views.forEach(view => {view.hidden = view !== destination;});
   activeView = destination.id;
+  if (activeView === 'book') requestAnimationFrame(syncBookChapter);
   activeRoute = raw || 'home';
   if (activeView === 'quiz') {
     quizScope = wrong ? 'wrong' : '';
@@ -495,6 +520,7 @@ new ResizeObserver(([header]) => {
   document.documentElement.style.setProperty('--top-height', Math.ceil(header.target.getBoundingClientRect().height) + 'px');
 }).observe($('.top'));
 window.addEventListener('scroll', () => {
+  if (activeView === 'book') return syncBookChapter();
   if (scrollFrame || !activeView.startsWith('ch-')) return;
   scrollFrame = requestAnimationFrame(() => {
     scrollFrame = undefined;
@@ -603,11 +629,11 @@ const searchIndex = [
     ]
   }))),
   ...references.flatMap(r => r.rows.map((row,index) => ({id:r.id+'-row-'+index,title:row[0],type:r.title,priority:10,parts:[row[1],row[2]]}))),
-  ...demonstrations.map(item => ({id:'demo-'+item.id,title:item.title,type:'工艺演示',priority:10,parts:item.steps.flat()})),
+  ...demonstrations.map(item => ({id:'demo-'+item.id,title:item.title,type:'工艺演示',priority:10,parts:item.steps.flat(Infinity)})),
   ...checks.map(q => ({id:q.id,title:q.prompt,type:'自测 · '+q.type,priority:0,parts:[topics.get(q.point).title]})),
   ...practice.map(item => ({id:item.id,title:item.prompt,type:'课后原题',priority:0,parts:[topics.get(item.point).title]}))
 ];
-const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s\u2010-\u2015−]+/g, '');
+const normalize = value => String(value).normalize('NFKC').toLowerCase().replace(/[\s\u2010-\u2015−]+/g, '');
 function searchSite() {
   const tokens = input.value.trim().split(/\s+/).map(normalize).filter(Boolean);
   if (!tokens.length) {
@@ -629,7 +655,8 @@ function searchSite() {
     const hit = text.toLowerCase().indexOf(needle.toLowerCase());
     const start = Math.max(0, hit - 20);
     const excerpt = (start ? '…' : '') + text.slice(start,start+95) + (text.length > start+95 ? '…' : '');
-    return `<li><a href="#${item.id}"><small>${escapeHtml(item.type)}</small><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(excerpt)}</span></a></li>`;
+    const target = activeView === 'book' && topics.has(item.id) ? 'book-' + item.id : item.id;
+    return `<li><a href="#${target}"><small>${escapeHtml(item.type)}</small><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(excerpt)}</span></a></li>`;
   }).join('');
 }
 function showSearch() { if (!search.open) search.showModal(); input.focus(); input.select(); searchSite(); }

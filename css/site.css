@@ -457,3 +457,15 @@ tr[id]:target { outline: 2px solid var(--accent); outline-offset: -2px; }
 }
 @media print { #ref-process h2,#ref-mech h2 { padding-right:0; } .phase-chart { break-inside:avoid; } }
 
+
+#book { max-width: var(--measure); margin-inline: auto; }
+.book-nav { position: sticky; top: var(--top-height, 68px); z-index: 3; background: var(--paper); border-bottom: 1px solid var(--line); display: flex; gap: .8rem; align-items: center; justify-content: space-between; padding-block: .55rem; }
+.book-nav select { min-width: 0; max-width: 100%; font-size: .9rem; }
+.book-nav a { white-space: nowrap; font-size: .85rem; }
+.book-part, #book .topic { scroll-margin-top: calc(var(--top-height, 68px) + 76px); }
+.book-part > h2 { font-size: clamp(1.45rem,3vw,2rem); border-bottom: 2px solid var(--accent); padding-block: 1rem; margin: 0; }
+.book-part > h2 span { display: block; }
+.book-part + .book-part { margin-top: 3rem; break-before: page; }
+@media (max-width: 960px) { .top-nav { gap: .6rem; } }
+@media (max-width: 560px) { .top-nav { gap: .25rem; } .top-nav a { font-size: min(.82rem,3.65vw); } }
+@media print { #book { max-width: none; } .book-nav { display: none; } }
