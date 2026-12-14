@@ -59,7 +59,7 @@ function renderTopic(topic, prefix = '') {
   return `<section class="topic exam" id="${prefix}${topic.id}" tabindex="-1">
     <h2><span class="point-number">${topic.num}</span> ${escapeHtml(topic.title)}</h2>
     <h3>核心定义与结论</h3>${core.join('')}
-    <h3>PPT 原图导读</h3>${images.length ? '<div class="figure-grid">'+images.join('')+'</div>' : '<p class="meta">本节无配图</p>'}
+    <h3>${topic.num === '4.2' ? '相图与结晶路线导读' : 'PPT 原图导读'}</h3>${images.length ? '<div class="figure-grid">'+images.join('')+'</div>' : '<p class="meta">本节无配图</p>'}
     <h3>考场速记 / 对比表</h3><p class="study-note"><strong>${technical(topic.tip)}</strong></p>
     ${comparisons.join('')}
   </section>`;

@@ -599,9 +599,9 @@ const chapters = [
      ],
      [
       "figure",
-      "review-19.jpg",
-      1500,
-      921,
+      "fe-c-routes.svg",
+      1600,
+      990,
       "图 4-1　沿六条成分线从上往下读结晶路线。"
      ],
      [

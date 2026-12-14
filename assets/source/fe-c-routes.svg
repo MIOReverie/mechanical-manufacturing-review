@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="990" viewBox="0 0 1600 990" role="img" aria-labelledby="title desc">
+<title id="title">Fe-C 合金相图与六条结晶路线</title>
+<desc id="desc">自左向右为②亚共析钢、①共析钢、③过共析钢、⑤亚共晶铸铁、④共晶铸铁、⑥过共晶铸铁。虚线旁数字为结晶阶段。</desc>
+<style>
+text{font-family:"Cambria","Times New Roman","Microsoft YaHei",serif;font-weight:700;font-size:36px;fill:#132d42;text-anchor:middle}
+.stage{font:700 31px Arial;fill:#134fa3;stroke:white;stroke-width:7;paint-order:stroke}
+.phase{font-size:43px;fill:#0b4271}
+.small{font-size:30px}
+.route{font:700 34px Arial;fill:#fff}
+</style>
+<rect width="1600" height="990" fill="white"/>
+<path fill="#eff8ff" d="M132 150Q426 237 670 440L420 655Q260 577 132 552Z"/>
+<path fill="#f4f8fc" d="M132 150Q680 192 1070 440H670Q426 237 132 150M1070 440Q1270 268 1510 252V440Z"/>
+<path fill="#fff1dc" d="M420 655L670 440H1070V655Z"/>
+<path fill="#f7edf9" d="M1070 440H1510V655H1070Z"/>
+<path fill="#e6f6ef" d="M132 552L200 655H420Q260 577 132 552Z"/>
+<path fill="#d4efdc" d="M132 552L200 655 132 826Z"/>
+<path fill="#daedff" d="M132 826L200 655H420V855H132Z"/>
+<path fill="#ffe4ed" d="M420 655H670V855H420Z"/>
+<path fill="#d9f3e6" d="M670 655H1070V855H670Z"/>
+<path fill="#e5e5ff" d="M1070 655H1510V855H1070Z"/>
+<g fill="none" stroke="#172e42" stroke-width="5" stroke-linejoin="round">
+<path d="M132 94V855H1510V94M132 150Q680 192 1070 440Q1270 268 1510 252M132 150Q426 237 670 440H1510M132 552Q260 577 420 655L670 440M132 552L200 655H1510M200 655L132 826"/>
+<path stroke="#627b90" stroke-width="3" stroke-dasharray="9 7" d="M670 440V855"/>
+<path d="M43 435V220M700 953H912" stroke-width="4"/>
+</g>
+<path fill="#172e42" d="M43 194L32 223H54ZM938 953L910 943V963Z"/>
+<text transform="translate(93 432) rotate(-90)" class="small">温度 ℃</text>
+<text x="990" y="965">C%</text>
+<path d="M310 83V855" stroke="#14755d" stroke-width="3.5" stroke-dasharray="13 10"/><circle cx="310" cy="49" r="30" fill="#a60e60"/>
+<text x="310" y="61" class="route" >2</text>
+<text x="331" y="151" class="stage" >1</text>
+<text x="331" y="241" class="stage" >2</text>
+<text x="331" y="588" class="stage" >3</text>
+<text x="331" y="697" class="stage" >4</text>
+<path d="M420 83V855" stroke="#14755d" stroke-width="3.5" stroke-dasharray="13 10"/><circle cx="420" cy="49" r="30" fill="#a60e60"/>
+<text x="420" y="61" class="route" >1</text>
+<text x="441" y="165" class="stage" >1</text>
+<text x="441" y="289" class="stage" >2</text>
+<text x="441" y="633" class="stage" >3</text>
+<path d="M550 83V855" stroke="#14755d" stroke-width="3.5" stroke-dasharray="13 10"/><circle cx="550" cy="49" r="30" fill="#a60e60"/>
+<text x="550" y="61" class="route" >3</text>
+<text x="571" y="202" class="stage" >1</text>
+<text x="571" y="365" class="stage" >2</text>
+<text x="571" y="581" class="stage" >3</text>
+<text x="571" y="696" class="stage" >4</text>
+<path d="M865 83V855" stroke="#14755d" stroke-width="3.5" stroke-dasharray="13 10"/><circle cx="865" cy="49" r="30" fill="#a60e60"/>
+<text x="865" y="61" class="route" >5</text>
+<text x="886" y="269" class="stage" >1</text>
+<text x="886" y="399" class="stage" >2</text>
+<text x="886" y="636" class="stage" >3</text>
+<path d="M1070 83V855" stroke="#14755d" stroke-width="3.5" stroke-dasharray="13 10"/><circle cx="1070" cy="49" r="30" fill="#a60e60"/>
+<text x="1070" y="61" class="route" >4</text>
+<text x="1091" y="418" class="stage" >1</text>
+<text x="1091" y="639" class="stage" >2</text>
+<path d="M1300 83V855" stroke="#14755d" stroke-width="3.5" stroke-dasharray="13 10"/><circle cx="1300" cy="49" r="30" fill="#a60e60"/>
+<text x="1300" y="61" class="route" >6</text>
+<text x="1321" y="303" class="stage" >1</text>
+<text x="1321" y="479" class="stage" >2</text>
+<text x="1321" y="696" class="stage" >3</text>
+<text x="102" y="160" class="" stroke="white" stroke-width="5" paint-order="stroke">A</text>
+<text x="1540" y="260" class="" stroke="white" stroke-width="5" paint-order="stroke">D</text>
+<text x="1540" y="450" class="" stroke="white" stroke-width="5" paint-order="stroke">F</text>
+<text x="101" y="563" class="" stroke="white" stroke-width="5" paint-order="stroke">G</text>
+<text x="102" y="840" class="" stroke="white" stroke-width="5" paint-order="stroke">Q</text>
+<text x="1540" y="667" class="" stroke="white" stroke-width="5" paint-order="stroke">K</text>
+<text x="217" y="698" class="" stroke="white" stroke-width="5" paint-order="stroke">P</text>
+<text x="393" y="643" class="" stroke="white" stroke-width="5" paint-order="stroke">S</text>
+<text x="640" y="467" class="" stroke="white" stroke-width="5" paint-order="stroke">E</text>
+<text x="1042" y="417" class="" stroke="white" stroke-width="5" paint-order="stroke">C</text>
+<text x="212" y="130" class="small" >1538℃</text>
+<text x="768" y="425" class="small" >1148℃</text>
+<text x="73" y="525" class="small" >912℃</text>
+<text x="745" y="641" class="small" >727℃</text>
+<text x="189" y="907" class="" >0.02</text>
+<text x="420" y="907" class="" >0.77</text>
+<text x="670" y="907" class="" >2.11</text>
+<text x="1070" y="907" class="" >4.3</text>
+<text x="1500" y="907" class="" >6.69</text>
+<text x="945" y="222" class="phase" stroke="white" stroke-width="6" paint-order="stroke">L</text>
+<text x="680" y="329" class="phase" stroke="white" stroke-width="6" paint-order="stroke">L + A</text>
+<text x="380" y="475" class="phase" stroke="white" stroke-width="6" paint-order="stroke">A</text>
+<text x="1395" y="399" class="phase" stroke="white" stroke-width="6" paint-order="stroke">L + Fe₃CⅠ</text>
+<text x="735" y="558" class="phase" stroke="white" stroke-width="6" paint-order="stroke">A + Fe₃CⅡ</text>
+<text x="1280" y="568" class="phase" stroke="white" stroke-width="6" paint-order="stroke">Fe₃C + Le</text>
+<text x="294" y="775" class="phase" stroke="white" stroke-width="6" paint-order="stroke">F + P</text>
+<text x="545" y="775" class="phase" stroke="white" stroke-width="6" paint-order="stroke">P + Fe₃C</text>
+<text x="870" y="775" class="phase" stroke="white" stroke-width="6" paint-order="stroke">P + Fe₃C + Le′</text>
+<text x="1290" y="775" class="phase" stroke="white" stroke-width="6" paint-order="stroke">Fe₃C + Le′</text>
+<text x="237" y="636" class="small" >F+A</text>
+<text x="155" y="715" class="small" >F</text>
+<rect x="390.0" y="688" width="60" height="47" rx="6" fill="white" stroke="#14755d" stroke-width="2"/>
+<text x="420" y="722" class="" >P</text>
+<rect x="1029.0" y="470" width="82" height="47" rx="6" fill="white" stroke="#14755d" stroke-width="2"/>
+<text x="1070" y="504" class="" >Le</text>
+<rect x="1024.0" y="784" width="92" height="47" rx="6" fill="white" stroke="#14755d" stroke-width="2"/>
+<text x="1070" y="818" class="" >Le′</text>
+<path d="M1510 482l49 54v23" stroke="#14755d" stroke-width="3" fill="none"/>
+<text x="1555" y="593" class="small" >Fe₃C</text>
+</svg>
