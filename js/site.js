@@ -192,9 +192,9 @@ function renderPractice() {
     <div class="question-list">${practice.map(item => `<article class="question original" id="${item.id}" tabindex="-1">
       <p class="question-meta"><span>练习 ${item.id.slice(2).replace('-','·')}</span> ${topicLink(item.point)}</p>
       <h2>${technical(item.prompt)}</h2>
-      ${item.images.length ? `<div class="figure-grid practice-images">${item.images.map(img => figure(...img.slice(0,3),'磨损形貌对照图',true)).join('')}</div>` : ''}
+      ${item.images.length ? `<div class="figure-grid practice-images">${item.images.map((img,i) => figure(...img.slice(0,3),'磨损形貌 '+(i+1),true,true)).join('')}</div>` : ''}
       <details class="practice-answer qa-answer"><summary>展开答案</summary>
-        <div>${item.answer.map(line => `<p>${technical(line)}</p>`).join('')}${item.images.length ? `<p>从左到右 · ${item.images.map(img => escapeHtml(img[3])).join('；')}</p>` : ''}
+        <div>${item.answer.map(line => `<p>${technical(line)}</p>`).join('')}${item.images.length ? `<p>按图序 · ${item.images.map(img => escapeHtml(img[3])).join('；')}</p>` : ''}
         <p class="screen-only">${topicLink(item.point,'复习知识点 ↗')}</p></div>
       </details></article>`).join('')}</div>
   </section>`;
@@ -228,7 +228,8 @@ const imageDialog = $('#image-dialog');
 const imagePan = $('.image-pan',imageDialog);
 let imageTrigger;
 $('#main').addEventListener('click', event => {
-  const button = event.target.closest('[data-image-zoom]');
+  const button = event.target.closest('[data-image-zoom]') ||
+    event.target.closest('.source-figure img')?.closest('figure').querySelector('[data-image-zoom]');
   if (!button) return;
   const source = button.closest('[data-figure-preview]').querySelector('img, svg');
   const copy = source.cloneNode(true);
@@ -245,13 +246,26 @@ $('#main').addEventListener('click', event => {
     }
   } else {
     copy.loading = 'eager';
-    copy.style.width = Math.max(Number(source.getAttribute('width')),640) + 'px';
+    copy.style.width = '100%';
   }
   $('#image-title').textContent = previewTitle || '放大看图';
   imagePan.replaceChildren(copy);
   imageTrigger = button;
+  $('#image-controls').hidden = source instanceof SVGElement;
   imageDialog.showModal();
   imagePan.scrollTo(0,0);
+});
+$('#image-controls').addEventListener('click', event => {
+  const action = event.target.dataset.scale;
+  const img = $('img', imagePan);
+  if (!action || !img) return;
+  const factor = Math.max(.5, Math.min(5, Number(action) * parseFloat(img.style.width) / 100));
+  const scale = action === 'fit' ? 1 : factor;
+  const ratio = scale * 100 / parseFloat(img.style.width);
+  const x = imagePan.scrollLeft + imagePan.clientWidth / 2;
+  const y = imagePan.scrollTop + imagePan.clientHeight / 2;
+  img.style.width = scale * 100 + '%';
+  imagePan.scrollTo(x * ratio - imagePan.clientWidth / 2, y * ratio - imagePan.clientHeight / 2);
 });
 imageDialog.addEventListener('close', () => {
   imagePan.replaceChildren();

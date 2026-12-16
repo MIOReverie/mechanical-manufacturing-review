@@ -34,7 +34,7 @@ function table(headers, rows, referenceId = '') {
 }
 const imageZoom = '<button type="button" class="image-zoom screen-only" data-image-zoom aria-haspopup="dialog">放大看图</button>';
 function figure(file, width, height, caption, plain = false, showCaption = !plain) {
-  return `<figure class="source-figure" data-figure-preview><img src="./assets/source/${file}" width="${width}" height="${height}" loading="lazy" alt="${escapeHtml(caption)}">
+  return `<figure class="source-figure${!plain && (width / height >= 1.63 || file.endsWith('.svg') || ['slide-image59.png','slide-image49.jpeg','slide-image57.jpeg'].includes(file)) ? ' wide-plate' : ''}" data-figure-preview><img src="./assets/source/${file}" width="${width}" height="${height}" loading="lazy" alt="${escapeHtml(caption)}">
     <figcaption${plain ? ' class="screen-only"' : ''}>${showCaption ? escapeHtml(caption) : ''} ${imageZoom}
 </figcaption></figure>`;
 }
@@ -59,7 +59,7 @@ function renderTopic(topic, prefix = '') {
   return `<section class="topic exam" id="${prefix}${topic.id}" tabindex="-1">
     <h2><span class="point-number">${topic.num}</span> ${escapeHtml(topic.title)}</h2>
     <h3>核心定义与结论</h3>${core.join('')}
-    <h3>${topic.num === '4.2' ? '相图与结晶路线导读' : 'PPT 原图导读'}</h3>${images.length ? '<div class="figure-grid">'+images.join('')+'</div>' : '<p class="meta">本节无配图</p>'}
+    <h3>${topic.num === '4.2' ? '相图与结晶路线导读' : '看图抓考点'}</h3>${images.length ? '<div class="figure-grid">'+images.join('')+'</div>' : '<p class="meta">本节直接记定义与结论</p>'}
     <h3>考场速记 / 对比表</h3><p class="study-note"><strong>${technical(topic.tip)}</strong></p>
     ${comparisons.join('')}
   </section>`;
